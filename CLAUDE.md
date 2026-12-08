@@ -1,7 +1,7 @@
 # CLAUDE.md — DeepToDo
 
-DeepToDo, kişisel görev yönetimi REST API'si (Java 21, Spring Boot 4.2). Amacı Onat'ın Spring Boot, Spring Data JPA ve
-Spring Security'yi gerçek bir projede öğrenmesi ve **her kararını savunabilmesi**.
+DeepToDo, workspace tabanlı ekip görev yönetimi REST API'si (Java 21, Spring Boot 4.2; PostgreSQL, Redis, Kafka; kimlik Keycloak'ta). Amacı Onat'ın Spring Boot, Spring Data JPA ve
+Spring Security'yi (Keycloak ile) gerçek bir projede öğrenmesi ve **her kararını savunabilmesi**.
 
 **Karar (2026-11-23, kilitli): kodu Claude yazar, Onat aktif review ile öğrenir.** Java yazma pratiğini Onat DSA'da yapar;
 bu projede öğrenilen şey Spring'in kararlarıdır. Aşağıdaki protokol **en az S adımları bitene kadar değişmez**; değişiklik
@@ -18,7 +18,7 @@ Bir adım, o adımın spec bölümündeki kuralları koda dökme işidir.
 Doküman ile kod çelişirse sessizce düzeltme; çelişkiyi açıkça söyle.
 
 **Spec'in iki kopyası var:** ana kopya repoda (`SPEC.md`), aynısı Obsidian vault'unda
-(`~/Desktop/notes/project/deeptodo/spec.md`). Claude spec'i değiştirince iki kopyayı birlikte günceller. Kopyalar
+(`~/Desktop/notes/projects/deeptodo/spec.md`). Claude spec'i değiştirince iki kopyayı birlikte günceller. Kopyalar
 farklılaşmışsa (Onat Obsidian'da düzenlemiş olabilir) üzerine yazmadan önce farkı gösterir ve hangisinin doğru olduğunu sorar.
 
 ---
@@ -38,10 +38,13 @@ soruları cevaplar. Kapsam ve mimari kararlar onundur. Aşağıdaki dört çekir
 | C2 | Durum makinesi: geçiş tablosu ve `completedAt` kuralı (`changeStatus`) |
 | W2 | `@RestControllerAdvice`: domain exception'larını ve validation'ı `ProblemDetail`'e çevirmek |
 | S1 | `SecurityFilterChain` bean'i |
-| S7 | Refresh token rotation'daki koşullu UPDATE ve sonucunun yorumlanması |
+| S4 | İlk istekte kullanıcı açma: eşzamanlı ilk isteklerde tek kayıt (koşullu ekleme) ve sonucunun yorumlanması (karar 2026-12-03; eski S6 refresh rotation'ın yerine) |
 
 Bu adımlarda Claude geri kalanını yazar; o parça için yön ve tuzakları verir, kod vermez. Onat yazar, Claude review eder.
 İpucu kademelidir: önce yön, sonra API adı, en son küçük bir kod parçası.
+
+**Frontend (F adımları, karar 2026-11-26):** React kodunu Claude yazar, Onat review **etmez**; öğrenme hedefi değildir.
+Akışı aşağıdaki "F ve deploy adımları"nda.
 
 ---
 
@@ -94,6 +97,17 @@ Onat'ın yazdığı çekirdek parçanın review'ı: önce çalıştır → bulgu
 transaction → tasarım → stil; her bulgu `dosya:satır`, ne, neden, runtime'da ne olur, düzeltme yönü) → iyi olan → karar.
 Bulgu yoksa uydurulmaz.
 
+### F ve deploy adımları
+
+- **F (frontend):** kısa plan (ekranlar, seçilen kütüphaneler, kabul kriterleri; "Önce oku" yok) → Onat'ın onayı → Claude
+  yazar, `npm run build` ve tarayıcıda akışı dener, sonra **doğrudan commit + push** eder (diff'te beklemez). Dosya dosya
+  anlatım, kod yorumu kuralı ve kontrol soruları yok; yalnız kısa bir özet ve ekran görüntüsü. Kural SPEC §12'de.
+- **Q4–Q6 (CI, sunucu, deploy):** normal akış (plan → onay → yaz → review). Ek olarak:
+  - Oracle hesabını Onat açar; Actions secret'larını ve sunucudaki production secret'larını Onat girer. Claude
+    secret değeri görmez, yazmaz, göstermez.
+  - Sunucuda yapılan her değişiklik (paket kurma, firewall, compose up) ve `main`'e her push o anda Onat'ın onayıyla
+    yapılır; bir kez verilen onay sonraki deploy'u kapsamaz.
+
 ### Anlatım
 
 - Okuyucu: son sınıf bilgisayar mühendisliği öğrencisi, backend geliştirici; Java ve Spring'in ana konularını az çok biliyor.
@@ -102,7 +116,7 @@ Bulgu yoksa uydurulmaz.
 - Versiyon: Java 21, Boot 4.2, Framework 7.1, Security 7.2, Hibernate 7.4; annotation / Java config ve `application.yaml`.
   Eski ya da deprecated API gösterilirse belirtilir. Sürüme duyarlı davranışta resmi doküman ya da kaynak kodla doğrulanır.
 - Dar soruya kısa ve doğrudan cevap: kısa cevap → runtime'da ne oluyor → koddaki yeri. Sorudaki yanlış varsayım önce düzeltilir.
-- 🔬 auth adımlarında ayrıca: wire seviyesi (HTTP header'ları, decode edilmiş token claim'leri, DB satırları), hata
+- 🔬 auth ve yetki adımlarında (S, M) ayrıca: wire seviyesi (HTTP header'ları, decode edilmiş token claim'leri, DB satırları), hata
   modlarının denenerek gösterilmesi, eklenen ayarların local / production farkı, 3–5 kontrol sorusu.
 - Uzun anlatım en fazla 4 mesaja bölünür; sonraki parça Onat "sonraki" yazınca gelir.
 
@@ -118,7 +132,7 @@ Bulgu yoksa uydurulmaz.
 - Claude adımı yazınca diff panelini **"uncommitted" kapsamıyla** açar. Varsayılan kapsam ("all") `main`'e göre
   karşılaştırır ve `develop`'taki bütün geçmiş commit'leri gösterir. Commit edilmiş bir adıma dönüp bakmak için kapsam
   o commit'in SHA'sı olur.
-- Mesaj: İngilizce, emir kipinde başlık ("Add refresh token rotation"); gövde Türkçe: ne, neden, nasıl doğrulandı.
+- Mesaj: İngilizce, emir kipinde başlık ("Add Keycloak resource server"); gövde Türkçe: ne, neden, nasıl doğrulandı.
 - Commit metinlerinde Claude'a atıf yok (Co-Authored-By dahil). `secrets/` asla commit edilmez.
 - Commit edilmiş geçmiş yeniden yazılmaz (`--amend` / rebase / force push yok).
 
@@ -132,6 +146,7 @@ Review'da bu kurallara göre bakılır; gerekçeleri spec'te.
 - Şemanın kaynağı Flyway; Hibernate yalnız validate eder.
 - Tablolar çoğul `snake_case`; ID `UUID` (v7, uygulama üretir); zaman `Instant` / `timestamptz`; enum string.
 - Constraint isimleri `pk_`, `uq_`, `fk_`, `ck_` + tablo + anlam. DB constraint'i "Java'da kontrol ediyorum" diye kaldırılmaz.
+- İki kaydı bağlayan her ilişki (todo → project, etiketleme, atama) composite FK ile aynı workspace'e kilitlenir.
 - Uygulanmış (commit edilmiş) migration değiştirilmez; düzeltme yeni migration'dır.
 
 **JPA**
@@ -145,14 +160,27 @@ Review'da bu kurallara göre bakılır; gerekçeleri spec'te.
 - Sınır service katmanında; controller transaction yönetmez.
 - Dış ağ çağrısı (Kafka publish dahil) DB transaction'ının içinde tutulmaz.
 
-**Security**
-- Access token'ı uygulama üretir (RS256, `kid`); doğrulama Resource Server'ın yerleşik JWT desteğiyle. Özel JWT filtresi yok.
-- Refresh token opaque; DB'de yalnız hash; rotation ve reuse detection koşullu update ile.
-- Private key ve parolalar repoya girmez: local'de `secrets/`, production'da env.
-- Yetki sahipliktir: sorgu `id + owner_id` ile; başkasının kaydı 404. Dinamik yetki bilgisi JWT'ye yazılmaz.
+**Security** (karar 2026-12-03: kimlik baştan Keycloak'ta; SPEC §2, §3)
+- Kayıt, giriş, parola, refresh ve logout Keycloak'ın işidir; API'de bu uçlar yok. API yalnız resource server'dır.
+- Doğrulama Resource Server'ın yerleşik JWT desteğiyle (`issuer-uri`, `aud` = `deeptodo-api`). Özel JWT filtresi yok.
+- Kullanıcı `sub` ile tanınır; uygulamadaki kaydı ilk istekte koşullu eklemeyle açılır. Diğer tablolar uygulamanın
+  kendi user id'sine bağlanır, `sub`'a değil. Keycloak rolleri kullanılmaz.
+- Realm yapılandırması repoda JSON (`keycloak/realm-deeptodo.json`); içinde kullanıcı, parola ve secret yok.
+- Keycloak Admin API çağrısı DB transaction'ının dışında, commit'ten sonra.
+- Parolalar ve client secret'lar repoya girmez: local'de `secrets/`, production'da env.
+- Yetki üyeliktir: workspace içindeki kayıt `id + workspace_id` ile aranır; üye olmayana 404, üye ama rolü yetmeyene 403.
+  Rol kontrolü service'te (`requireMember` / `requireOwner`); üyelik ve rol JWT'ye yazılmaz, her istekte sunucu tarafında
+  okunur (R2'ye kadar DB'den, sonra Redis cache'inden; üyelik değişince cache commit'ten sonra temizlenir).
+
+**Redis ve Kafka** (karar 2026-11-30: v1'in parçası; SPEC §13, §14)
+- Redis yalnız sayaç ve türetilmiş kopya tutar; kaynak her zaman PostgreSQL. Redis'in kaybı veri kaybı değildir.
+- Cache invalidation commit'ten sonra; Redis yoksa yetki kararı DB'den verilir.
+- Olay, domain değişikliğiyle aynı transaction'da outbox'a yazılır; Kafka'ya relay gönderir. Doğrudan publish (dual write) yok.
+- Consumer idempotenttir (`eventId` tekilliği); bozuk mesaj DLT'ye gider, consumer durmaz.
+- Domain kuralı Kafka'ya taşınmaz; Kafka yalnız yan etkiler için (aktivite akışı).
 
 **Kod stili**
-- Constructor injection; package-by-feature (`auth`, `user`, `todo`, `project`, `tag`, `common`).
+- Constructor injection; package-by-feature (`auth`, `user`, `workspace`, `todo`, `project`, `tag`, `activity`, `common`).
 - Request / response DTO'ları record; entity REST cevabı olmaz. Entity'de `@Data` yok, setter yalnız gerçek ihtiyaçta.
 - Controller metotları `ResponseEntity<T>` döner; exception handler'lar `ProblemDetail`.
 - Controller'da business logic ve repository çağrısı yok; her service için interface yok; `catch (Exception)` yok.
@@ -168,6 +196,9 @@ Review'da bu kurallara göre bakılır; gerekçeleri spec'te.
 Boot 4.2.0 / Framework 7.1 / Security 7.2 / Hibernate 7.4 / Spring Data 2026.1 / Jackson 3.1 / Flyway 12 / Testcontainers 2
 (karar 2026-11-23: 4.1 yerine 4.2). Boot 3 kalıpları sessizce yanlış olabilir:
 
+- Auto-configuration'lar modül jar'larında (`spring-boot-jdbc`, `spring-boot-jackson` …). Modül classpath'te yoksa o
+  auto-configuration condition raporunda **hiç görünmez** (negative match bile olmaz): DB'siz C1'de
+  `DataSourceAutoConfiguration` raporda yoktur.
 - Modüler starter'lar: `spring-boot-starter-webmvc`; Flyway için `spring-boot-starter-flyway` + `flyway-database-postgresql`
   (yoksa "Unsupported Database").
 - Jackson 3: paket `tools.jackson`; annotation'lar `com.fasterxml.jackson.annotation`'da kaldı.
@@ -176,25 +207,24 @@ Boot 4.2.0 / Framework 7.1 / Security 7.2 / Hibernate 7.4 / Spring Data 2026.1 /
 - Hibernate 7: Session'da `save` / `update` yok; UUID v7 için `@UuidGenerator(style = UuidGenerator.Style.VERSION_7)`.
 - Test: `@MockitoBean`; `@SpringBootTest` + MockMvc için `@AutoConfigureMockMvc`; Testcontainers 2'de `testcontainers-postgresql`.
 - Framework 7.1'de (Boot 4.2) `RestTemplate` deprecated olarak işaretlendi; HTTP client olarak `RestClient` (ya da `@HttpExchange`) kullanılır.
-- `NimbusJwtEncoder(jwkSource)` constructor'ı `typ=JWT` header'ını yazmaz (`withKeyPair` builder'ı yazar).
+- Keycloak `aud`'a API'yi kendiliğinden yazmaz; audience mapper gerekir. `aud` doğrulaması Boot'ta ayrı bir ayardır
+  (`spring.security.oauth2.resourceserver.jwt.audiences`); yalnız `issuer-uri` vermek `aud`'u kontrol etmez.
+- Resource server starter'ının Boot 4'teki adı ve modülü S3'ün planında doğrulanır (Boot 4 starter'ları yeniden adlandırdı).
+- Keycloak 26: hostname v2 ayarları (`KC_HOSTNAME`, `KC_PROXY_HEADERS`), ilk admin `KC_BOOTSTRAP_ADMIN_*`; eski
+  `KEYCLOAK_ADMIN` ve `KC_PROXY` kalıpları geçersiz. `start-dev` yalnız local'de.
 
 ---
 
 ## Çalıştırma
 
 ```bash
-docker compose up -d        # local PostgreSQL, host 127.0.0.1:5433
+docker compose up -d        # local PostgreSQL (host 127.0.0.1:5433); S2'den itibaren Keycloak (127.0.0.1:8180)
 ./mvnw spring-boot:run
 ./mvnw clean verify
 ```
 
-JWT key'leri (S4'ten itibaren) `secrets/`'ta, gitignore'da:
-
-```bash
-mkdir -p secrets
-openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out secrets/jwt-private.pem
-openssl pkey -in secrets/jwt-private.pem -pubout -out secrets/jwt-public.pem
-```
+Keycloak'ın admin parolası ve client secret'ları (S2'den itibaren) `secrets/`'ta, gitignore'da; değerleri Onat girer.
+JWT key'i üretilmez: imza key'leri Keycloak'ta.
 
 ---
 
