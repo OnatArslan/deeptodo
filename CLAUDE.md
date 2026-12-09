@@ -35,7 +35,7 @@ soruları cevaplar. Kapsam ve mimari kararlar onundur. Aşağıdaki dört çekir
 
 | Adım | Parça |
 |---|---|
-| C2 | Durum makinesi: geçiş tablosu ve `completedAt` kuralı (`changeStatus`) |
+| J4 | Durum makinesi: geçiş tablosu ve `completedAt` kuralı (`changeStatus`) (karar 2026-12-09: C2'den J4'e) |
 | W2 | `@RestControllerAdvice`: domain exception'larını ve validation'ı `ProblemDetail`'e çevirmek |
 | S1 | `SecurityFilterChain` bean'i |
 | S4 | İlk istekte kullanıcı açma: eşzamanlı ilk isteklerde tek kayıt (koşullu ekleme) ve sonucunun yorumlanması (karar 2026-12-03; eski S6 refresh rotation'ın yerine) |
@@ -88,7 +88,9 @@ implement ederim." Onat okurken Claude bekler; okuma bitmeden onay istenmez, hat
    - her sınıfın başında 1–3 satır: rolü ve Spring'in onu ne zaman / kim üzerinden çağırdığı;
    - açık olmayan her karar satırında kısa bir yorum (ör. neden `local` profil dosyayla açılmıyor, neden bu exception 409);
    - YAML'da açık olmayan her key'in üstünde bir satır;
-   - getter, basit atama ve kendini anlatan kodda yorum yok.
+   - getter, basit atama ve kendini anlatan kodda yorum yok;
+   - **yorum satırı dışındaki her şey İngilizce** (karar 2026-12-09): identifier'lar, exception ve log mesajları,
+     `ProblemDetail` metinleri, test adları ve display name'leri, test verisi, pom / YAML değerleri.
 4. **Bozmayı öner.** Onat'ın deneyeceği 1–2 hata modu ve beklenen sonuç.
 5. **3 kontrol sorusu.** Cevaplanamayan soru varsa adım bitmiş sayılmaz; Claude açıklar, gerekirse kodu sadeleştirir.
 6. Adım bitince `ROADMAP.md` `[x]` ve `STATUS.md` güncellenir (aynı commit'e girer).
@@ -185,6 +187,7 @@ Review'da bu kurallara göre bakılır; gerekçeleri spec'te.
 - Controller metotları `ResponseEntity<T>` döner; exception handler'lar `ProblemDetail`.
 - Controller'da business logic ve repository çağrısı yok; her service için interface yok; `catch (Exception)` yok.
 - Modern Java (record, sealed, pattern matching); preview özellik yok.
+- Kodda dil: yorumlar Türkçe, geri kalan her şey (string'ler ve mesajlar dahil) İngilizce.
 
 **Performans**
 - Önce ölç: generated SQL, sorgu sayısı, pagination, index, `EXPLAIN ANALYZE`.

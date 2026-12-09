@@ -8,6 +8,8 @@
 > v11 (2026-12-03): kimlik doğrulama baştan Keycloak'ta (OIDC). Uygulama yalnız resource server'dır; register, login,
 > refresh ve logout Keycloak'ın işidir. Kullanıcının uygulamadaki kopyası ilk istekte oluşur (§2, §3). Kendi auth
 > akışımızın (Argon2, kendi JWT'miz, refresh token rotation) spec'i v10'da, git geçmişinde.
+> v12 (2026-12-09): yapım sırası Core → Data JPA → Web. Bellekte ya da sahte ara aşama yok; her entity ilk günden
+> tablosu ve Spring Data repository'siyle doğar, REST uçları W adımlarında hazır service'lerin önüne gelir.
 > Ana kopya repoda (`SPEC.md`), aynısı Obsidian'da (`notes/projects/deeptodo/spec.md`).
 
 ## Bu spec nasıl okunur
@@ -17,13 +19,13 @@
 | 1 | Genel bakış: ürün, sözlük, entity haritası, üyelik ve yetki, ortak kurallar, kural katmanları | hepsi |
 | 2 | Kullanıcı (Keycloak'taki hesabın uygulamadaki kopyası) | S4, S6, M2 |
 | 3 | Kimlik doğrulama: Keycloak, token'lar, resource server | S1–S6 |
-| 4 | Workspace ve üyelik (WorkspaceMember) | J1, M1, M2 |
-| 5 | Project | J2, M1 |
-| 6 | Todo: durum makinesi, PATCH, listeleme | C2, W1, W3, J3, J4, J6, M1 |
-| 7 | Tag ve etiketleme (TodoTag) | J5, J6 |
+| 4 | Workspace ve üyelik (WorkspaceMember) | J2, W1, M1, M2 |
+| 5 | Project | J3, W1, M1 |
+| 6 | Todo: durum makinesi, PATCH, listeleme | J4, J6, W3, W4, M1 |
+| 7 | Tag ve etiketleme (TodoTag) | J5, J6, W3 |
 | 8 | Atama (TodoAssignee) | M3 |
-| 9 | API ve hata sözleşmesi | W1–W3 ve her adımın uçları |
-| 10 | Kalite: test, loglama, performans, konfigürasyon, bitti tanımı | Q1–Q3 ve her adım |
+| 9 | API ve hata sözleşmesi | W1–W4 ve her adımın uçları |
+| 10 | Kalite: test, loglama, performans, konfigürasyon, bitti tanımı | J1, Q1–Q3 ve her adım |
 | 11 | Canlı ortam: CI, ücretsiz sunucu, GitHub Actions ile deploy | Q4–Q6, F4 |
 | 12 | Frontend (React; Claude yazar, review yok) | F1–F4 |
 | 13 | Redis: API rate limit, üyelik cache'i | R1, R2 |
@@ -46,12 +48,12 @@ yazılmadan önce anlatılır ve onaylanır (`CLAUDE.md` → "Çalışma biçimi
 
 ## 1. Genel bakış
 
-**Yapım sırası** (ROADMAP): Spring Core → Web → Data JPA → Security → Üyelik → Redis → Kafka. Spec projenin **son
+**Yapım sırası** (ROADMAP): Spring Core → Data JPA → Web → Security → Üyelik → Redis → Kafka. Spec projenin **son
 halini** anlatır; yol
 üstünde bazı kurallar henüz geçerli değildir:
-- Todo J3'e kadar bellekte tutulur. Workspace J1'de, project J2'de DB'ye doğar. J3'e kadar todo'nun `workspaceId` ve
-  `projectId`'si yalnız UUID'dir, var olup olmadıkları doğrulanmaz.
-- `createdAt` / `updatedAt` ve `version` JPA ile gelir.
+- Bellekte ya da sahte ara aşama yoktur: workspace J2'de, project J3'te, todo J4'te doğrudan tablosu, entity'si ve
+  Spring Data repository'siyle doğar. `createdAt` / `updatedAt` ve todo'nun `version`'ı ilk günden vardır.
+- W1'e kadar `/actuator/health` dışında HTTP ucu yoktur; J adımlarının kuralları service testleriyle doğrulanır.
 - S1'e kadar bütün uçlar açıktır. S3'ten itibaren istek Keycloak token'ıyla gelir; S4'e kadar uygulamada kullanıcı
   tablosu yoktur.
 - M1'e kadar üyelik yoktur: giriş yapmış herkes her workspace'i görür. Üyelik ve "üye değilsen 404" M1'de, roller ve üye
@@ -544,8 +546,8 @@ siteye yapıştırılmaz).
 
 ## 4. Workspace ve üyelik
 
-> Adımlar: **J1** (workspace tablosu, entity, CRUD, arşiv; henüz üyelik yok), **M1** (üyelik, oluşturanın OWNER olması,
-> üyeliğe göre erişim), **M2** (üye yönetimi, roller, son OWNER). Genel kurallar: §1.
+> Adımlar: **J2** (workspace tablosu, entity, service, arşiv; henüz üyelik yok), **W1** (REST), **M1** (üyelik,
+> oluşturanın OWNER olması, üyeliğe göre erişim), **M2** (üye yönetimi, roller, son OWNER). Genel kurallar: §1.
 
 ### Workspace
 
@@ -690,7 +692,8 @@ değişiklikleri sıraya girer; ikinci istek birincinin sonucunu görür ve 409 
 
 ## 5. Project
 
-> Adımlar: **J2** (tablo, entity, CRUD, arşiv), **M1** (üyeliğe göre erişim), **M2** (arşivlemenin OWNER'a özel olması).
+> Adımlar: **J3** (tablo, entity, service, arşiv), **W1** (REST), **M1** (üyeliğe göre erişim), **M2** (arşivlemenin
+> OWNER'a özel olması).
 > Todo ile bağlantısı: §6 TD7–TD8. Genel kurallar: §1.
 
 ### Nedir
@@ -746,7 +749,7 @@ Workspace içinde todo'ları gruplayan klasör: "Literatür", "Deneyler", "Yazı
 | Todo'nun project'i aynı workspace'te | | | | ✓ project'te `(id, workspace)` çifti tekil; todo buna bağlanır |
 
 PR2'deki DB tekilliği bir **ifade üzerinde** kurulur (sütunun kendisi değil, küçük harfe çevrilmiş hali). Bunun nasıl
-yapıldığı J2'nin DB konusu. Ad olduğu gibi saklanır ("Literatür"); kullanıcının yazdığı biçim korunur, yalnız tekillik
+yapıldığı J3'ün DB konusu. Ad olduğu gibi saklanır ("Literatür"); kullanıcının yazdığı biçim korunur, yalnız tekillik
 harf duyarsızdır. Email'den farkı bu: orada saklanan değer zaten küçük harfti (§2).
 
 ### İlişkiler
@@ -773,8 +776,8 @@ harf duyarsızdır. Email'den farkı bu: orada saklanan değer zaten küçük ha
 
 ## 6. Todo
 
-> Adımlar: **C2** (domain sınıfı, durum makinesi, bellekte), **W1** (REST), **W3** (PATCH), **J3** (tablo, entity, project
-> bağlantısı), **J4** (sayfalama, `@Version`), **J5** (tag'ler), **J6** (filtreleme, N+1), **M1** (üyelik, oluşturan),
+> Adımlar: **J4** (tablo, entity, durum makinesi, project bağlantısı, `@Version`), **J5** (tag'ler), **J6** (sayfalama,
+> sıralama, filtreleme, N+1), **W3** (REST), **W4** (PATCH, version çakışması), **M1** (üyelik, oluşturan),
 > **M3** (atananlar). Genel kurallar: §1.
 
 ### Nedir
@@ -869,9 +872,9 @@ TD4 ve TD5'in yeri önemli: durum, setter ile değil, kuralı bilen bir metotla 
 | `version` | **zorunlu**; tutmazsa 409 |
 
 "Alan hiç yok" ile "alan `null`" farkı Java'da kendiliğinden görünmez: Jackson ikisini de `null` alana çevirir. Bu farkı
-yakalamak W3'ün konusudur (seçenekler W3'ün planında).
+yakalamak W4'ün konusudur (seçenekler W4'ün planında).
 
-### Listeleme ve filtreleme (W1, J4, J6, M3)
+### Listeleme ve filtreleme (J6, W3, M3)
 
 `GET /api/workspaces/{wid}/todos` yalnız o workspace'in todo'larını döner (M1'den itibaren: yalnız üyeye).
 
@@ -931,7 +934,7 @@ yakalamak W3'ün konusudur (seçenekler W3'ün planında).
 
 ## 7. Tag ve etiketleme (TodoTag)
 
-> Adımlar: **J5**, **J6** (filtre ve yükleme), **M1** (üyeliğe göre erişim), **M2** (silmenin OWNER'a özel olması).
+> Adımlar: **J5**, **J6** (filtre ve yükleme), **W3** (REST), **M1** (üyeliğe göre erişim), **M2** (silmenin OWNER'a özel olması).
 > Genel kurallar: §1.
 
 ### Tag
@@ -1270,7 +1273,8 @@ Kurallar:
 
 ## 10. Kalite: test, loglama, performans, bitti tanımı
 
-> Adımlar: **Q1–Q3**. Kurallar her adımda geçerli; testlerin çoğu Q1'de yazılır. Canlı ortam §11'de, frontend §12'de,
+> Adımlar: **J1** (PostgreSQL Testcontainers altyapısı), **Q1–Q3**. Kurallar her adımda geçerli; persistence testleri
+> her J adımında, Keycloak, Redis ve Kafka testlerinin çoğu Q1'de yazılır. Canlı ortam §11'de, frontend §12'de,
 > Redis §13'te, Kafka §14'te.
 
 ### Test

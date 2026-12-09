@@ -3,18 +3,24 @@
 Hedef: [SPEC.md](SPEC.md)'deki workspace sürümünü, React arayüzüyle birlikte ücretsiz bir sunucuda canlıya alıp v1'e
 getirmek; Onat backend adımlarını aktif review ile öğrenir, frontend'i (F) Claude review'sız yazar (bitti tanımı: SPEC §10). Her adımın kuralları spec'te; hangi bölümün hangi adıma ait olduğu SPEC'in başındaki tabloda.
 Claude her adımın planını anlatır, Onat onaylar, Claude yazar ve anlatır, Onat diff'ten review eder; dört çekirdek parçayı
-(C2, W2, S1, S4) Onat kendisi yazar (`CLAUDE.md` → "Roller", "Çalışma biçimi"; karar 2026-11-23, S4 2026-12-03).
+(J4, W2, S1, S4) Onat kendisi yazar (`CLAUDE.md` → "Roller", "Çalışma biçimi"; karar 2026-11-23, S4 2026-12-03,
+durum makinesi 2026-12-09'da C2'den J4'e).
 
 **Sıra (karar 2026-11-13; 2026-11-26'da M, Q5–Q6 ve F, 2026-11-30'da R ve K eklendi; 2026-12-03'te S Keycloak'a
-geçti): Spring Core → Web → Data JPA → Security (Keycloak) → Üyelik → Redis → Kafka → Test / paket / canlı → Frontend**, backend kısmı Onat'ın kurslarıyla aynı sırada.
+geçti; 2026-12-09'da Data JPA Web'in önüne alındı): Spring Core → Data JPA → Web → Security (Keycloak) → Üyelik → Redis →
+Kafka → Test / paket / canlı → Frontend**, backend kısmı Onat'ın kurslarıyla aynı sırada.
 Bedeli bilinçli:
-- Todo J3'e kadar bellekte durur; workspace J1'de, project J2'de DB'ye doğar.
+- Bellekte ya da sahte implementasyon yok (karar 2026-12-09): her domain parçası ilk yazıldığı anda Flyway tablosu,
+  entity'si ve Spring Data repository'siyle doğar (workspace J2'de, project J3'te, todo J4'te). Sonradan yerine başkası
+  gelecek geçici kod yazılmaz.
+- W1'e kadar `/actuator/health` dışında HTTP ucu yoktur. J adımları Testcontainers'la gerçek PostgreSQL'e karşı service
+  testleriyle ve `psql`'le doğrulanır; REST uçları W adımlarında hazır service'lerin önüne gelir.
 - S3'e kadar istekte token, S4'e kadar uygulamada kullanıcı kaydı, M1'e kadar workspace'lerin üyesi yoktur. Üyelik sonradan dolu tablolara eklenir; bu da
   gerçek projelerde sık yaşanan bir iştir ve kendi başına öğretir.
 - S (kimlik doğrulama: "sen kimsin?") ile M (yetki: "bu workspace'te ne yapabilirsin?") ayrı bölümlerdir.
 - Redis ve Kafka, üzerine kuracakları şey (kimlik, üyelik, domain işlemleri) bittikten sonra gelir: R2 M'nin üyelik
-  kontrolünü cache'ler, K1 var olan işlemlere olay ekler. Testcontainers altyapısı Q1'de kurulduğu için R ve K'nin
-  otomatik testlerinin çoğu Q1'de yazılır; R ve K adımlarında doğrulama curl, `redis-cli` ve Kafka console consumer'la.
+  kontrolünü cache'ler, K1 var olan işlemlere olay ekler. PostgreSQL container'ı J1'de, Redis, Kafka ve Keycloak
+  container'ları Q1'de kurulduğu için R ve K'nin otomatik testlerinin çoğu Q1'de yazılır; R ve K adımlarında doğrulama curl, `redis-cli` ve Kafka console consumer'la.
 
 Bir adım tek bir şey öğretir ve ~300 satırı geçmez. Adım bitince `[x]` yazılır; commit SHA'sı, adım commit edildikten
 sonra bir sonraki commit'te eklenir. Sıra değişikliği Onat'ın kararıdır.
@@ -25,7 +31,8 @@ Geçmiş: 2026-11-26'da proje workspace sürümüyle sıfırdan başladı (spec 
 2026-11-11'e kadarki büyük workspace sürümü (spec v5) git geçmişinde. Kendi auth implementasyonunun son hali
 `inapp-auth-r8a` tag'inde; Claude'un ders olarak yazdığı Boot iskeleti `529a964`'te. Hepsi yalnız referans.
 2026-12-03'te kimlik doğrulama baştan Keycloak'a alındı (spec v11); kendi auth akışımızın planı (eski S1–S7, spec v10)
-git geçmişinde.
+git geçmişinde. 2026-12-09'da C2 (bellekte `Todo`) kaldırıldı ve Data JPA Web'in önüne alındı (spec v12); eski
+C → W → J planı git geçmişinde.
 
 ---
 
@@ -33,31 +40,36 @@ git geçmişinde.
 
 - [ ] **C1** Kurulum: start.spring.io (Boot 4.2, Java 21, Maven; **yalnız** webmvc, validation, actuator — DB yok);
   `@SpringBootApplication`, auto-configuration ve condition raporu, `application.yaml`, `local` profili, `/actuator/health` UP
-- [ ] **C2** Domain ve bean'ler: `Todo` domain sınıfı (durum makinesi, `completedAt` kuralı; `workspaceId` ve `projectId`
-  şimdilik yalnız UUID), `TodoRepository` arayüzü + bellekte implementasyonu, `TodoService`, `Clock` bean'i,
-  `@ConfigurationProperties` (liste sınırları); durum makinesi için unit test
+
+Eski C2 (bellekte `Todo`, 2026-12-09'da kaldırıldı): `Clock` bean'i J1'e; `Todo`, durum makinesi ve
+`@ConfigurationProperties` (liste sınırları) J4'e geçti.
+
+## J — Spring Data JPA (karar 2026-12-09: Web'den önce, bellekte ara aşama yok)
+
+- [ ] **J1** Persistence altyapısı: PostgreSQL driver, Spring Data JPA, `spring-boot-starter-flyway` +
+  `flyway-database-postgresql`, local DB volume'ünün sıfırlanması, `ddl-auto: validate`, `open-in-view: false`, `Clock`
+  bean'i ve auditing'in zamanı ondan alması, UUID v7 kararı, Testcontainers PostgreSQL ile test altyapısı (iş tablosu yok)
+- [ ] **J2** Workspace: `workspaces` migration'ı, `Workspace` entity'si (UUID v7, enum string, auditing), repository,
+  service (oluştur / getir / listele / ad değiştir / arşivle; henüz üyelik yok), Testcontainers'la service testleri
+- [ ] **J3** Project: migration, `@ManyToOne` Workspace, service (CRUD + arşiv), workspace içinde harf duyarsız tekil ad,
+  `(id, workspace)` tekilliği
+- [ ] **J4** Todo: `todos` migration'ı (zorunlu project, `(project, workspace)` composite FK'si, CHECK'ler, `version`
+  kolonu), entity (`@Version`), repository, service (oluştur / getir / sil / durum değiştir; kayıt `id + workspaceId` ile
+  aranır), aktif project kontrolü (404 / 409), `@ConfigurationProperties` (liste sınırları); **durum makinesi
+  (`changeStatus`) Onat'ın çekirdek parçası**, unit testiyle
+- [ ] **J5** Tags + `TodoTag` join entity: tag service'i, todo'ya ekle / çıkar (idempotent), iki composite FK, silmede temizlik
+- [ ] **J6** Liste: sayfalama + sıralama, filtreleme (`Specification`), N+1 ölçümü ve çözümü (fetch join /
+  `@EntityGraph`), index (`EXPLAIN ANALYZE`); büyürse ikiye bölünür
 
 ## W — Spring Web
 
-- [ ] **W1** Todo REST, workspace altında: `POST /api/workspaces/{wid}/todos`, `GET /{id}`, `GET` (liste, şimdilik sayfasız),
-  `DELETE`; kayıt `id + workspaceId` ile aranır (başka workspace'in todo'su 404); record DTO'lar, Bean Validation,
-  `ResponseEntity` + `Location`
+- [ ] **W1** Workspace ve project REST: hazır service'lerin önüne controller'lar, record DTO'lar, Bean Validation,
+  `ResponseEntity` + `Location`; project `id + workspaceId` ile aranır (başka workspace'in kaydı 404)
 - [ ] **W2** Hata sözleşmesi: `@RestControllerAdvice`, `ProblemDetail`, HTTP bilmeyen domain exception'ları (403 / 404 / 409),
   validation 400 + `errors` listesi, bozuk JSON 400, 405
-- [ ] **W3** `PATCH`: JSON Merge Patch anlamı ("alan yok" ile `null` farkı), durum geçişleri (geçersizi 409)
-
-## J — Spring Data JPA
-
-- [ ] **J1** PostgreSQL + Flyway + Workspace: driver, `spring-boot-starter-flyway` + `flyway-database-postgresql`, local DB
-  volume'ünün sıfırlanması, `workspaces` migration'ı, `Workspace` entity'si (UUID v7, enum string, auditing), CRUD + arşiv
-  (henüz üyelik yok); `ddl-auto: validate`, `open-in-view: false` (büyürse ikiye bölünür)
-- [ ] **J2** Projects: migration, `@ManyToOne` Workspace, CRUD + arşiv, workspace içinde harf duyarsız tekil ad,
-  `(id, workspace)` tekilliği
-- [ ] **J3** Todo JPA'ya: `todos` migration'ı, `Todo`'nun entity'ye dönüşmesi, bellekteki repository yerine Spring Data JPA;
-  zorunlu project, `(project, workspace)` composite FK'si, aktif project kontrolü (404 / 409)
-- [ ] **J4** Liste: sayfalama + sıralama (kendi `Page` DTO'su); `@Version` + PATCH'te version (çakışma 409)
-- [ ] **J5** Tags + `TodoTag` join entity: tag CRUD, todo'ya ekle / çıkar (idempotent), iki composite FK, silmede temizlik
-- [ ] **J6** Filtreleme (`Specification`) + N+1 ölçümü ve çözümü (fetch join / `@EntityGraph`), index (`EXPLAIN ANALYZE`)
+- [ ] **W3** Todo ve tag REST, workspace altında: oluştur / getir / sil / durum geçişi (geçersizi 409), liste ilk günden
+  sayfalı, sıralı ve filtreli (kendi `Page` DTO'su), tag CRUD ve todo'ya takma / çıkarma
+- [ ] **W4** `PATCH`: JSON Merge Patch anlamı ("alan yok" ile `null` farkı), `version` zorunlu, çakışma 409
 
 ## S — Kimlik: Keycloak + Spring Security (karar 2026-12-03: baştan Keycloak) 🔬
 
@@ -107,7 +119,7 @@ git geçmişinde.
 
 ## Q — Test, paket ve canlı
 
-- [ ] **Q1** Testcontainers altyapısı (PostgreSQL, Redis, Kafka, Keycloak) + SPEC §10'daki entegrasyon testleri (gerçek
+- [ ] **Q1** Testcontainers'ın kalanı (Redis, Kafka, Keycloak; PostgreSQL J1'de) + SPEC §10'daki entegrasyon testleri (gerçek
   Keycloak token'ıyla doğrulama, ilk istekte kullanıcı yarışı, hesap kapatma, workspace sınırı ve roller `jwt()` ile,
   son OWNER yarışı, constraint'ler, optimistic locking, rate limit, üyelik cache'i, outbox ve consumer; Kafka sonuçları
   Awaitility ile)
@@ -166,20 +178,22 @@ Kısaltmalar: **Core** = Spring Core, **Web** = Spring Web, **JPA1** = JPA 1 (ma
 12 test), **SQL:** sql-tutor'a sorulacak konu (kurs dosyası yok, numara yok). Numaralar kurs
 dosyalarındaki başlık numaraları. Bir başlık birden fazla adıma yarıyorsa yalnız ilk adımda okunur; sonraki adımda
 "tekrar" diye geçer. M adımlarının satırları ilk kez yazıldı (2026-11-26); kesin başlık o adımın planında doğrulanır.
+J ve W satırları 2026-12-09'da yeni sıraya taşındı; J1 ile J2 arasındaki bölüşüm başlık adlarına bakılmadan yapıldı,
+J1'in planında kurs dosyasıyla doğrulanır.
 
 | Adım | Önce oku | Java kursunda bağı |
 |---|---|---|
 | C1 | Core 1, 4, 5, 6, 9 | 5 (SOLID, DI ve IoC) |
-| C2 | Core 2, 3 | 8 (State), 3 (sealed / pattern matching) |
+| J1 | Core 2, 3, 7 · JPA1 7 · SQL: tipler, key'ler ve constraint'ler | |
+| J2 | JPA1 1, 2, 6 · JPA2 1, 7 | 9 (Proxy) |
+| J3 | JPA1 3, 4 · JPA2 2 · SQL: ilişkiler ve normalization | |
+| J4 | SQL: composite FK ile aynı workspace'e ait olmayı DB'de korumak · tekrar: JPA1 4 ve JPA1 7'nin `@Version` kısmı | 8 (State), 3 (sealed / pattern matching) |
+| J5 | JPA1 5 | |
+| J6 | JPA2 3, 4, 5, 6, 8 · SQL: index ve EXPLAIN | |
 | W1 | Web 1, 2, 3, 5 | |
 | W2 | Web 4 | |
-| W3 | tekrar: Web 2'nin Jackson kısmı | |
-| J1 | JPA1 1, 2, 6, 7 · JPA2 1, 7 · Core 7 · SQL: tipler, key'ler ve constraint'ler | 9 (Proxy) |
-| J2 | JPA1 3, 4 · JPA2 2 · SQL: ilişkiler ve normalization | |
-| J3 | SQL: composite FK ile aynı workspace'e ait olmayı DB'de korumak · tekrar: JPA1 4 | |
-| J4 | JPA2 4, 8 · SQL: transaction, isolation ve locking (tekrar: JPA1 7'nin `@Version` kısmı) | |
-| J5 | JPA1 5 | |
-| J6 | JPA2 3, 5, 6 · SQL: index ve EXPLAIN | |
+| W3 | tekrar: Web 5 (Pageable) | |
+| W4 | tekrar: Web 2'nin Jackson / Merge Patch kısmı · SQL: transaction, isolation ve locking | |
 | S1 | Sec 1, 2, 3 · Web 6 | 12 (Chain of Responsibility) |
 | S2 | Sec 4, 5 | |
 | S3 | Sec 6, 7 | |
@@ -188,7 +202,7 @@ dosyalarındaki başlık numaraları. Bir başlık birden fazla adıma yarıyors
 | S6 | Sec 10 · Web 7 (HTTP client'lar) | |
 | M1 | Sec 11 · SQL: dolu tabloya zorunlu kolon eklemek (backfill) | |
 | M2 | SQL: satır kilidi (`SELECT … FOR UPDATE`) ve "satır kümesi" kuralları · JPA'da pessimistic lock (başlık M2'nin planında) | 13 (aggregate sınırı ve tutarlılık) |
-| M3 | tekrar: JPA1 5 · tekrar: J3'ün composite FK konusu | |
+| M3 | tekrar: JPA1 5 · tekrar: J4'ün composite FK konusu | |
 | R1 | redis-tutor: Redis temelleri, key'ler ve TTL, atomiklik (`INCR`, Lua / `MULTI`), Spring Data Redis (numaralar R1'in planında) | |
 | R2 | redis-tutor: cache-aside ve invalidation, Spring Cache (numaralar R2'nin planında) · Core 8'in event kısmı (`@TransactionalEventListener`) | |
 | K1 | kafka-tutor: topic, partition ve key, producer (acks, idempotence), outbox (numaralar K1'in planında) · Core 8'in scheduling kısmı | 11 (Observer ve event'ler) |

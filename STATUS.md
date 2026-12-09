@@ -22,16 +22,25 @@ kullanıcı açma" oldu. R1 login rate limit yerine kullanıcı başına API rat
 O1 kalktı. Spring Security kursu Keycloak'a göre baştan yazıldı (12 başlık, spring-tutor'da; ROADMAP'teki S, M1 ve Q1
 satırları yeni numaralarla).
 
+**Sıra güncellemesi (2026-12-09, Onat):** bellekte ya da sahte implementasyon yok; Data JPA Web'in önüne alındı
+(spec v12). C2 (bellekte `Todo`) kaldırıldı: `Clock` bean'i J1'e, `Todo` ve durum makinesi J4'e geçti. J1 ikiye
+bölündü: J1 persistence altyapısı, J2 Workspace; sonraki J adımları birer kaydı. W adımları hazır service'lerin önüne
+REST getirir (W1–W4).
+
 **Çalışma biçimi (karar 2026-11-23, kilitli): kodu Claude yazar, Onat aktif review ile öğrenir;** dört çekirdek parçayı
-(C2, W2, S1, S4) Onat yazar. Ayrıntı `CLAUDE.md` → "Roller".
+(J4, W2, S1, S4) Onat yazar. Ayrıntı `CLAUDE.md` → "Roller".
 
 ## Active task
 
-**C1** (kurulum) yazıldı, commit edilmedi; Onat'ın review'ı ve kontrol soruları bekleniyor (2026-12-09). Spec v11 ve
-doküman değişiklikleri `b11c18d`'de commit edildi.
+**Bekleniyor:** Onat Data JPA kursunu bitirip "başla" deyince **J1**'in planı verilir (2026-12-09). **C1**
+`fa95b82`'de commit edildi; kontrol soruları cevaplanınca ROADMAP'te `[x]` olur.
 
-Sıra: Spring Core → Web → Data JPA → Security (Keycloak) → Üyelik → Redis → Kafka → Test / paket / canlı → Frontend
-(ROADMAP C → W → J → S → M → R → K → Q → F).
+Çalışma ağacında kaldırılan C2'nin commit edilmemiş kodu duruyor (`todo/`, `common/`, testler,
+`@ConfigurationPropertiesScan`, `deeptodo.todos` ayarları). J1 onaylanınca silinir; yeniden kullanılacak parçalar
+(`Clock` bean'i, liste sınırları) J1 ve J4'te yeniden yazılır.
+
+Sıra: Spring Core → Data JPA → Web → Security (Keycloak) → Üyelik → Redis → Kafka → Test / paket / canlı → Frontend
+(ROADMAP C → J → W → S → M → R → K → Q → F).
 
 ## Completed steps
 
