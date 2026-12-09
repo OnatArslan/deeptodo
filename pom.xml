@@ -12,7 +12,7 @@
 	<artifactId>deeptodo</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>deeptodo</name>
-	<description>Workspace tabanlı ekip görev yönetimi REST API'si</description>
+	<description>Workspace-based team task management REST API</description>
 	<properties>
 		<java.version>21</java.version>
 	</properties>

@@ -35,9 +35,8 @@ REST getirir (W1–W4).
 **Bekleniyor:** Onat Data JPA kursunu bitirip "başla" deyince **J1**'in planı verilir (2026-12-09). **C1**
 `fa95b82`'de commit edildi; kontrol soruları cevaplanınca ROADMAP'te `[x]` olur.
 
-Çalışma ağacında kaldırılan C2'nin commit edilmemiş kodu duruyor (`todo/`, `common/`, testler,
-`@ConfigurationPropertiesScan`, `deeptodo.todos` ayarları). J1 onaylanınca silinir; yeniden kullanılacak parçalar
-(`Clock` bean'i, liste sınırları) J1 ve J4'te yeniden yazılır.
+C2'nin commit edilmemiş kodu 2026-12-09'da silindi; `Clock` bean'i J1'de, liste sınırları
+(`@ConfigurationProperties`) J4'te yeniden yazılır.
 
 Sıra: Spring Core → Data JPA → Web → Security (Keycloak) → Üyelik → Redis → Kafka → Test / paket / canlı → Frontend
 (ROADMAP C → J → W → S → M → R → K → Q → F).
