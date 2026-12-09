@@ -1,0 +1,15 @@
+# Ortak ayarlar. Profil verilmezse yalnız bu dosya okunur; bu yüzden içindeki her şey production'a güvenli olmalı.
+spring:
+  application:
+    name: deeptodo
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Dışarıya yalnız health açılır (Caddy ve CD'nin duman testi bunu kullanır); diğer uçlar local profilde.
+        include: health
+  endpoint:
+    health:
+      # Bileşen detayları (DB, Redis …) altyapı bilgisi sızdırır; production'da yalnız UP / DOWN.
+      show-details: never

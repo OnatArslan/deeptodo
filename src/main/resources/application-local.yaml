@@ -1,0 +1,12 @@
+# Yalnız local profilde okunur ve application.yaml'ın üstüne yazılır.
+# Profil burada açılmaz (profile özel dosyada spring.profiles.active hata verir); pom'daki spring-boot-maven-plugin açar.
+management:
+  endpoints:
+    web:
+      exposure:
+        # conditions: auto-configuration raporu; beans, mappings, configprops: Spring'in ne kurduğunu görmek için.
+        # env bilerek yok: değerler maskelense de config'i dışarı açmanın gereği yok.
+        include: health, info, conditions, beans, mappings, configprops
+  endpoint:
+    health:
+      show-details: always

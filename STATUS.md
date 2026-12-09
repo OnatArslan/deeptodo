@@ -4,7 +4,7 @@
 
 ## Last updated
 
-2026-12-03
+2026-12-09
 
 ## Current phase
 
@@ -27,9 +27,8 @@ satırları yeni numaralarla).
 
 ## Active task
 
-Spec v11 (v10'a ek olarak kimlik baştan Keycloak'ta), ROADMAP, CLAUDE.md, README ve STATUS'taki değişiklikler commit
-edilmedi; Onat'ın review'ı bekleniyor. Yeni Spring Security kursu spring-tutor'a yüklendi (2026-12-03). **Onat "başla" diyene kadar hiçbir adıma başlanmaz;** sonra
-**C1** planı.
+**C1** (kurulum) yazıldı, commit edilmedi; Onat'ın review'ı ve kontrol soruları bekleniyor (2026-12-09). Spec v11 ve
+doküman değişiklikleri `b11c18d`'de commit edildi.
 
 Sıra: Spring Core → Web → Data JPA → Security (Keycloak) → Üyelik → Redis → Kafka → Test / paket / canlı → Frontend
 (ROADMAP C → W → J → S → M → R → K → Q → F).
