@@ -175,7 +175,7 @@ Kontroller **service'te**, use-case başında yapılır (`requireMember`, `requi
 
 | Konu | Kural | Neden |
 |---|---|---|
-| Kimlik | UUID v7, uygulama üretir, DB üretmez | Kaydetmeden önce id bilinir. Zamana göre sıralı olduğu için index dostudur. Tahmin edilemez, sıralı sayı gibi "kaç kayıt var"ı sızdırmaz |
+| Kimlik | UUID v7, uygulama üretir (Hibernate `@UuidGenerator`, `persist` anında), DB üretmez | Id INSERT'ten önce bilinir; aynı transaction'daki başka bir kayıt (ör. outbox olayı) onu kullanabilir. Zamana göre sıralı olduğu için index dostudur. Tahmin edilemez, sıralı sayı gibi "kaç kayıt var"ı sızdırmaz |
 | Zaman | Java'da `Instant`, DB'de saat dilimli zaman damgası; her şey UTC | Saat dilimi dönüşümü istemcinin işi. Sunucu tek bir mutlak zaman bilir |
 | `createdAt` / `updatedAt` | Değişen her entity'de var, zorunlu. Kod elle yazmaz, JPA auditing yazar; zamanı enjekte edilen `Clock` verir | Elle yazılan zaman unutulur. `Clock` testte sabitlenebilir |
 | Enum'lar | Adıyla (metin) saklanır, sırasıyla (ordinal) değil. İzin verilen değerler DB'de de kısıtlanır | Enum'a araya değer eklenince ordinal veriyi sessizce bozar |
@@ -1354,11 +1354,11 @@ kendisini test eden test (ör. "repository save edince kaydediyor mu") yazılmaz
 
 | Ayar | Local | Production |
 |---|---|---|
-| DB bağlantısı | `compose.yaml` varsayılanları | ortam değişkeni |
+| DB bağlantısı ve parolası | `compose.yaml` varsayılanları (atılabilir local parola, gizli değil: DB yalnız 127.0.0.1'e açık, gerçek veri yok) | `SPRING_DATASOURCE_*` ortam değişkenleri |
 | Keycloak issuer | `http://localhost:8180/realms/deeptodo` | `https://<domain>/auth/realms/deeptodo` |
 | Token audience | `deeptodo-api` | `deeptodo-api` |
 | `deeptodo-api-admin` client secret'ı | `secrets/` dosyası | ortam değişkeni |
-| Keycloak admin parolası ve DB parolası | `secrets/` dosyası | ortam değişkeni |
+| Keycloak admin parolası | `secrets/` dosyası | ortam değişkeni |
 | Realm | `realm-deeptodo.json` (`deeptodo-dev-cli` dahil) | aynı dosyanın production hali (`deeptodo-dev-cli` yok, redirect URI'ler public adres) |
 | Actuator | health + gözlem endpoint'leri (local profili) | yalnız health |
 | CORS (API) | kapalı (Vite dev server `/api`'yi proxy'ler) | kapalı (frontend, API ve Keycloak aynı origin, §12) |
@@ -1366,7 +1366,7 @@ kendisini test eden test (ör. "repository save edince kaydediyor mu") yazılmaz
 | Kafka | `compose.yaml` varsayılanları (tek broker) | iç ağ adresi ortam değişkeninden |
 | Rate limit eşikleri (R1) | config (`@ConfigurationProperties`) | aynı config, gerekirse ortam değişkeniyle |
 
-Hiçbir parola, key ya da token repoya girmez.
+Hiçbir parola, key ya da token repoya girmez. Tek istisna local DB'nin atılabilir compose parolasıdır (yukarıdaki tablo).
 
 ### Bitti tanımı (v1)
 

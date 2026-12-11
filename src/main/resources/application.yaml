@@ -2,6 +2,10 @@
 spring:
   application:
     name: deeptodo
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
 
 management:
   endpoints:

@@ -2,10 +2,10 @@ package com.onatarslan.deeptodo;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 
-// Bütün ApplicationContext'in profilsiz (production ayarlarıyla) ayağa kalktığını doğrular.
-// Bir bean oluşturulamaz ya da config bağlanamazsa test burada kırılır.
 @SpringBootTest
+@Import(TestcontainersConfiguration.class)
 class DeeptodoApplicationTests {
 
 	@Test

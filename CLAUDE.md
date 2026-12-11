@@ -81,13 +81,11 @@ Plan mesajı "Kavramlar" ile başlar ve onay isteyerek biter.
    - neden böyle (alternatif varsa neden o değil);
    - Spring bu kodu ne zaman ve kim üzerinden çağırıyor. Altta bir design pattern ya da Java mekanizması varsa adıyla
      söylenir (Proxy, Strategy, Chain of Responsibility, Template Method; reflection, dynamic proxy, `ThreadLocal`).
-3. **Koddaki yorumlar (abartmadan).** Yorumlar Türkçe, terimler İngilizce; "ne"yi değil "neden"i anlatır:
-   - her sınıfın başında 1–3 satır: rolü ve Spring'in onu ne zaman / kim üzerinden çağırdığı;
-   - açık olmayan her karar satırında kısa bir yorum (ör. neden `local` profil dosyayla açılmıyor, neden bu exception 409);
-   - YAML'da açık olmayan her key'in üstünde bir satır;
-   - getter, basit atama ve kendini anlatan kodda yorum yok;
-   - **yorum satırı dışındaki her şey İngilizce** (karar 2026-12-09): identifier'lar, exception ve log mesajları,
-     `ProblemDetail` metinleri, test adları ve display name'leri, test verisi, pom / YAML değerleri.
+3. **Koddaki yorumlar: varsayılan olarak yok** (karar 2026-12-11, Onat). Java, YAML, pom ve testlere yorum yazılmaz;
+   "neden"in yeri bu anlatımdır. Tek istisna, silinirse birinin kodu "düzeltip" bozacağı gözle görülmeyen bir tuzak:
+   o zaman tek satır, Türkçe. Önceki adımlardan kalan yorumlara dokunulmaz.
+   - **Kodda her şey İngilizce** (karar 2026-12-09): identifier'lar, exception ve log mesajları, `ProblemDetail`
+     metinleri, test adları ve display name'leri, test verisi, pom / YAML değerleri.
 4. **Bozmayı öner.** Onat'ın deneyeceği 1–2 hata modu ve beklenen sonuç.
 5. **3 kontrol sorusu.** Cevaplanamayan soru varsa adım bitmiş sayılmaz; Claude açıklar, gerekirse kodu sadeleştirir.
 6. Adım bitince `ROADMAP.md` `[x]` ve `STATUS.md` güncellenir (aynı commit'e girer).
@@ -162,7 +160,8 @@ Review'da bu kurallara göre bakılır; gerekçeleri spec'te.
   kendi user id'sine bağlanır, `sub`'a değil. Keycloak rolleri kullanılmaz.
 - Realm yapılandırması repoda JSON (`keycloak/realm-deeptodo.json`); içinde kullanıcı, parola ve secret yok.
 - Keycloak Admin API çağrısı DB transaction'ının dışında, commit'ten sonra.
-- Parolalar ve client secret'lar repoya girmez: local'de `secrets/`, production'da env.
+- Parolalar ve client secret'lar repoya girmez: local'de `secrets/`, production'da env. Tek istisna local DB'nin
+  atılabilir compose parolası (SPEC §10 Konfigürasyon).
 - Yetki üyeliktir: workspace içindeki kayıt `id + workspace_id` ile aranır; üye olmayana 404, üye ama rolü yetmeyene 403.
   Rol kontrolü service'te (`requireMember` / `requireOwner`); üyelik ve rol JWT'ye yazılmaz, her istekte sunucu tarafında
   okunur (R2'ye kadar DB'den, sonra Redis cache'inden; üyelik değişince cache commit'ten sonra temizlenir).
@@ -180,7 +179,7 @@ Review'da bu kurallara göre bakılır; gerekçeleri spec'te.
 - Controller metotları `ResponseEntity<T>` döner; exception handler'lar `ProblemDetail`.
 - Controller'da business logic ve repository çağrısı yok; her service için interface yok; `catch (Exception)` yok.
 - Modern Java (record, sealed, pattern matching); preview özellik yok.
-- Kodda dil: yorumlar Türkçe, geri kalan her şey (string'ler ve mesajlar dahil) İngilizce.
+- Kodda dil: her şey (string'ler ve mesajlar dahil) İngilizce; yorum varsayılan olarak yok, istisnai tek satır Türkçe.
 
 **Performans**
 - Önce ölç: generated SQL, sorgu sayısı, pagination, index, `EXPLAIN ANALYZE`.

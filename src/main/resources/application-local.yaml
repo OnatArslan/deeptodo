@@ -1,5 +1,11 @@
 # Yalnız local profilde okunur ve application.yaml'ın üstüne yazılır.
 # Profil burada açılmaz (profile özel dosyada spring.profiles.active hata verir); pom'daki spring-boot-maven-plugin açar.
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5433/deeptodo
+    username: deeptodo
+    password: deeptodo
+
 management:
   endpoints:
     web:

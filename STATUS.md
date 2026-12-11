@@ -4,7 +4,7 @@
 
 ## Last updated
 
-2026-12-09
+2026-12-11
 
 ## Current phase
 
@@ -35,8 +35,9 @@ kendisi anlatır.
 
 ## Active task
 
-**Bekleniyor:** Onat "başla" deyince **J1**'in planı verilir (2026-12-09). **C1**
-`fa95b82`'de commit edildi; kontrol soruları cevaplanınca ROADMAP'te `[x]` olur.
+**J1 yazıldı, review'da (2026-12-11):** commit edilmedi; Onat diff'i okuyor, kontrol soruları bekleniyor. Sonraki
+adımın (J2) planı onaylanınca commit edilir. **C1** `fa95b82`'de commit edildi; kontrol soruları cevaplanınca ROADMAP'te
+`[x]` olur.
 
 C2'nin commit edilmemiş kodu 2026-12-09'da silindi; `Clock` bean'i J1'de, liste sınırları
 (`@ConfigurationProperties`) J4'te yeniden yazılır.
@@ -51,8 +52,9 @@ _Yok._
 ## Local environment
 
 - PostgreSQL (`compose.yaml`) host'ta `127.0.0.1:5433` → container 5432. Host 5432 bu makinede başka bir projede (`library-postgres`).
-- **Dikkat:** local DB volume'ünde önceki sürümden bir `users` tablosu ve `flyway_schema_history` duruyor. İlk migration'dan
-  (J1) önce volume sıfırlanmalı (`docker compose down -v && docker compose up -d`), yoksa Flyway eski V1'in checksum'ıyla çakışır.
+- Local DB volume'ü 2026-12-11'de sıfırlandı (J1); içinde yalnız Flyway'in `flyway_schema_history` tablosu var.
+- Local DB parolası compose'daki atılabilir `deeptodo` (SPEC §10); production'da `SPRING_DATASOURCE_*` env.
+- `./mvnw verify` Docker ister (Testcontainers, `postgres:17.6`); bu makinede Docker OrbStack'le açılır.
 - `secrets/` (gitignore) içinde önceki sürümden 2048-bit JWT key çifti var. Keycloak kararıyla (2026-12-03) gereksiz
   kaldı; silmek Onat'ın kararı. S2'de Keycloak'ın admin parolası ve client secret'ları buraya girer (Onat).
 - Local Keycloak S2'de gelir: host `127.0.0.1:8180` (8080 uygulamanın).
