@@ -2,13 +2,13 @@
 
 Hedef: [SPEC.md](SPEC.md)'deki workspace sürümünü, React arayüzüyle birlikte ücretsiz bir sunucuda canlıya alıp v1'e
 getirmek; Onat backend adımlarını aktif review ile öğrenir, frontend'i (F) Claude review'sız yazar (bitti tanımı: SPEC §10). Her adımın kuralları spec'te; hangi bölümün hangi adıma ait olduğu SPEC'in başındaki tabloda.
-Claude her adımın planını anlatır, Onat onaylar, Claude yazar ve anlatır, Onat diff'ten review eder; dört çekirdek parçayı
-(J4, W2, S1, S4) Onat kendisi yazar (`CLAUDE.md` → "Roller", "Çalışma biçimi"; karar 2026-11-23, S4 2026-12-03,
-durum makinesi 2026-12-09'da C2'den J4'e).
+Claude her adımın planını anlatır, Onat onaylar, Claude yazar ve anlatır, Onat diff'ten review eder (`CLAUDE.md` →
+"Roller", "Çalışma biçimi"; karar 2026-11-23). Backend'in bütün kodunu Claude yazar: Onat'ın yazacağı dört çekirdek parça
+(J4, W2, S1, S4) 2026-12-09'da kaldırıldı; bu dört yer anlatımda ve kontrol sorularında daha derin işlenir.
 
 **Sıra (karar 2026-11-13; 2026-11-26'da M, Q5–Q6 ve F, 2026-11-30'da R ve K eklendi; 2026-12-03'te S Keycloak'a
 geçti; 2026-12-09'da Data JPA Web'in önüne alındı): Spring Core → Data JPA → Web → Security (Keycloak) → Üyelik → Redis →
-Kafka → Test / paket / canlı → Frontend**, backend kısmı Onat'ın kurslarıyla aynı sırada.
+Kafka → Test / paket / canlı → Frontend**.
 Bedeli bilinçli:
 - Bellekte ya da sahte implementasyon yok (karar 2026-12-09): her domain parçası ilk yazıldığı anda Flyway tablosu,
   entity'si ve Spring Data repository'siyle doğar (workspace J2'de, project J3'te, todo J4'te). Sonradan yerine başkası
@@ -55,8 +55,8 @@ Eski C2 (bellekte `Todo`, 2026-12-09'da kaldırıldı): `Clock` bean'i J1'e; `To
   `(id, workspace)` tekilliği
 - [ ] **J4** Todo: `todos` migration'ı (zorunlu project, `(project, workspace)` composite FK'si, CHECK'ler, `version`
   kolonu), entity (`@Version`), repository, service (oluştur / getir / sil / durum değiştir; kayıt `id + workspaceId` ile
-  aranır), aktif project kontrolü (404 / 409), `@ConfigurationProperties` (liste sınırları); **durum makinesi
-  (`changeStatus`) Onat'ın çekirdek parçası**, unit testiyle
+  aranır), aktif project kontrolü (404 / 409), `@ConfigurationProperties` (liste sınırları); durum makinesi
+  (`changeStatus`; geçiş tablosu ve `completedAt` kuralı) unit testiyle
 - [ ] **J5** Tags + `TodoTag` join entity: tag service'i, todo'ya ekle / çıkar (idempotent), iki composite FK, silmede temizlik
 - [ ] **J6** Liste: sayfalama + sıralama, filtreleme (`Specification`), N+1 ölçümü ve çözümü (fetch join /
   `@EntityGraph`), index (`EXPLAIN ANALYZE`); büyürse ikiye bölünür
@@ -151,71 +151,3 @@ Eski C2 (bellekte `Todo`, 2026-12-09'da kaldırıldı): `Clock` bean'i J1'e; `To
 
 _Şimdilik boş._ Eski O1 (Keycloak'a geçiş) 2026-12-03'te S bölümünün kendisi oldu; Redis ve Kafka (eski O2 ve O3)
 2026-11-30'da v1'e alındı (R ve K bölümleri).
-
----
-
-## Kurs eşleştirmesi (karar 2026-11-15)
-
-Tutor'lar (claude.ai) projeyle paralel gider. Spring kursları **tam zamanında** okunur: bir adıma başlamadan hemen önce o
-adımın satırındaki başlıklar okunur, sonra adım yazılır. Adım planı bu başlıkları "Önce oku" olarak verir ve kursun derin
-anlattığını tekrar etmez; plan ve anlatım, kavramın bu projede nasıl uygulandığına odaklanır.
-
-Bir adımın akışı:
-
-```text
-"sıradaki" → adım planı ("Önce oku" satırıyla) → Onat tutor'da başlıkları okur, planı onaylar
-→ Claude önceki adımı commit eder, yeni adımı yazar (commit etmeden) → Onat diff'ten review eder, kontrol sorularını cevaplar
-→ ROADMAP [x] + STATUS → "sıradaki"
-```
-
-Kurs dosyaları chat sırasıyla ilerleyecek şekilde kurulu (örneğin Core'da 1. chat 1–5, 2. chat 6–9). Adımlar ise farklı
-chat'lerden başlık ister. Bu yüzden başlık **doğrudan istenir**: spring-tutor'da yeni bir chat'te "Spring Core kursu,
-4. başlık". Onat kursları sırayla ("devam") da okuyabilir.
-
-Kısaltmalar: **Core** = Spring Core, **Web** = Spring Web, **JPA1** = JPA 1 (mapping), **JPA2** = JPA 2 (sorgu),
-**Sec** = Spring Security (Keycloak'a göre baştan yazıldı, karar 2026-12-03; 12 başlık: 1–3 Spring Security mimarisi,
-4–6 OAuth2 / OIDC, Keycloak ve JWT, 7–10 resource server, kullanıcı, oturum ve servisten servise çağrı, 11 authorization,
-12 test), **SQL:** sql-tutor'a sorulacak konu (kurs dosyası yok, numara yok). Numaralar kurs
-dosyalarındaki başlık numaraları. Bir başlık birden fazla adıma yarıyorsa yalnız ilk adımda okunur; sonraki adımda
-"tekrar" diye geçer. M adımlarının satırları ilk kez yazıldı (2026-11-26); kesin başlık o adımın planında doğrulanır.
-J ve W satırları 2026-12-09'da yeni sıraya taşındı; J1 ile J2 arasındaki bölüşüm başlık adlarına bakılmadan yapıldı,
-J1'in planında kurs dosyasıyla doğrulanır.
-
-| Adım | Önce oku | Java kursunda bağı |
-|---|---|---|
-| C1 | Core 1, 4, 5, 6, 9 | 5 (SOLID, DI ve IoC) |
-| J1 | Core 2, 3, 7 · JPA1 7 · SQL: tipler, key'ler ve constraint'ler | |
-| J2 | JPA1 1, 2, 6 · JPA2 1, 7 | 9 (Proxy) |
-| J3 | JPA1 3, 4 · JPA2 2 · SQL: ilişkiler ve normalization | |
-| J4 | SQL: composite FK ile aynı workspace'e ait olmayı DB'de korumak · tekrar: JPA1 4 ve JPA1 7'nin `@Version` kısmı | 8 (State), 3 (sealed / pattern matching) |
-| J5 | JPA1 5 | |
-| J6 | JPA2 3, 4, 5, 6, 8 · SQL: index ve EXPLAIN | |
-| W1 | Web 1, 2, 3, 5 | |
-| W2 | Web 4 | |
-| W3 | tekrar: Web 5 (Pageable) | |
-| W4 | tekrar: Web 2'nin Jackson / Merge Patch kısmı · SQL: transaction, isolation ve locking | |
-| S1 | Sec 1, 2, 3 · Web 6 | 12 (Chain of Responsibility) |
-| S2 | Sec 4, 5 | |
-| S3 | Sec 6, 7 | |
-| S4 | Sec 8 (tekrar: Sec 2) · SQL: koşullu ekleme (`INSERT … ON CONFLICT`) | |
-| S5 | Sec 9 | |
-| S6 | Sec 10 · Web 7 (HTTP client'lar) | |
-| M1 | Sec 11 · SQL: dolu tabloya zorunlu kolon eklemek (backfill) | |
-| M2 | SQL: satır kilidi (`SELECT … FOR UPDATE`) ve "satır kümesi" kuralları · JPA'da pessimistic lock (başlık M2'nin planında) | 13 (aggregate sınırı ve tutarlılık) |
-| M3 | tekrar: JPA1 5 · tekrar: J4'ün composite FK konusu | |
-| R1 | redis-tutor: Redis temelleri, key'ler ve TTL, atomiklik (`INCR`, Lua / `MULTI`), Spring Data Redis (numaralar R1'in planında) | |
-| R2 | redis-tutor: cache-aside ve invalidation, Spring Cache (numaralar R2'nin planında) · Core 8'in event kısmı (`@TransactionalEventListener`) | |
-| K1 | kafka-tutor: topic, partition ve key, producer (acks, idempotence), outbox (numaralar K1'in planında) · Core 8'in scheduling kısmı | 11 (Observer ve event'ler) |
-| K2 | kafka-tutor: consumer group, offset, retry ve DLT, idempotent consumer (numaralar K2'nin planında) | |
-| Q1 | Sec 12 | |
-| Q2 | Web 8 | |
-| Q4 | devops-tutor: CI/CD kursu · docker-tutor: image, multi-arch build ve registry (başlık numaraları Q4'ün planında verilir) | |
-| Q5 | networking-tutor: DNS, TLS / HTTPS, reverse proxy, firewall · docker-tutor: compose, volume, restart policy (numaralar Q5'in planında) | |
-| Q6 | devops-tutor: CI/CD kursunun deploy ve rollback kısmı (numara Q6'nın planında) | |
-| F1–F4 | — (frontend öğrenme hedefi değil) | |
-
-"Java kursunda bağı" sütunu java-tutor'daki 14 başlıklık "Java OOP ve design patterns" kursunun numaralarıdır (2026-11-28);
-bu başlıklar ilgili adımdan önce okunursa yeter, kurs paralel gider.
-
-Web 7 (HTTP client'lar) 2026-12-03'te S6'da karşılık buldu (Keycloak Admin API). Core 8
-(event'ler, async, scheduling) R2 ve K1'de karşılık buldu (2026-11-30). Java ve SQL (tutor modunda) kendi hızında gider; tablo yalnız doğrudan bağları gösterir.

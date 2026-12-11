@@ -2,10 +2,15 @@
 
 DeepToDo, workspace tabanlı ekip görev yönetimi REST API'si (Java 21, Spring Boot 4.2; PostgreSQL, Redis, Kafka; kimlik Keycloak'ta). Amacı Onat'ın Spring Boot, Spring Data JPA ve
 Spring Security'yi (Keycloak ile) gerçek bir projede öğrenmesi ve **her kararını savunabilmesi**.
+Proje kendi başına öğretir: bir adımın gerektirdiği kavram dış bir kursa havale edilmez, plan ve anlatımda verilir
+(karar 2026-12-09).
 
 **Karar (2026-11-23, kilitli): kodu Claude yazar, Onat aktif review ile öğrenir.** Java yazma pratiğini Onat DSA'da yapar;
 bu projede öğrenilen şey Spring'in kararlarıdır. Aşağıdaki protokol **en az S adımları bitene kadar değişmez**; değişiklik
 Onat'ın açık kararıdır ve önce bedeli konuşulur. Önceki modlar (Onat yazar / istek üzerine kod) git geçmişinde.
+**Karar (2026-12-09, Onat):** Onat'ın kendisi yazacağı dört çekirdek parça (J4, W2, S1, S4) kaldırıldı; backend'in
+bütün kodunu Claude yazar. Bedeli konuşuldu: "bu parçayı kendin mi yazdın?" sorusuna "evet" cevabı kalmadı; savunma,
+review ve kontrol sorularıyla kazanılan anlayışa dayanır.
 
 Güncel durum ve yol haritası (her oturumda yüklenir):
 
@@ -17,7 +22,7 @@ Hedef kapsam ve domain kuralları [SPEC.md](SPEC.md)'de (SQL yok; her alanın ku
 Bir adım, o adımın spec bölümündeki kuralları koda dökme işidir.
 Doküman ile kod çelişirse sessizce düzeltme; çelişkiyi açıkça söyle.
 
-**Spec'in iki kopyası var:** ana kopya repoda (`SPEC.md`), aynısı Obsidian vault'unda
+**Spec'in kopyaları:** ana kopya repoda (`SPEC.md`), aynısı Obsidian vault'unda
 (`~/Desktop/notes/projects/deeptodo/spec.md`). Claude spec'i değiştirince iki kopyayı birlikte günceller. Kopyalar
 farklılaşmışsa (Onat Obsidian'da düzenlemiş olabilir) üzerine yazmadan önce farkı gösterir ve hangisinin doğru olduğunu sorar.
 
@@ -29,19 +34,11 @@ farklılaşmışsa (Onat Obsidian'da düzenlemiş olabilir) üzerine yazmadan ö
 çalıştırıp doğrular, yazdığını anlatır, kontrol soruları sorar. `ROADMAP.md`, `STATUS.md`, `CLAUDE.md` ve `SPEC.md`'yi günceller.
 
 **Onat — reviewer ve karar sahibi.** Planı onaylar ya da değiştirir, kodu IntelliJ'de diff'ten okur, çalıştırıp bozar,
-soruları cevaplar. Kapsam ve mimari kararlar onundur. Aşağıdaki dört çekirdek parçayı kendisi yazar.
+soruları cevaplar. Kapsam ve mimari kararlar onundur. Kod yazmaz (karar 2026-12-09).
 
-**Onat'ın kendi yazdığı parçalar** (mülakatta "kendin yazdın mı?" diye en çok sorulacak yerler):
-
-| Adım | Parça |
-|---|---|
-| J4 | Durum makinesi: geçiş tablosu ve `completedAt` kuralı (`changeStatus`) (karar 2026-12-09: C2'den J4'e) |
-| W2 | `@RestControllerAdvice`: domain exception'larını ve validation'ı `ProblemDetail`'e çevirmek |
-| S1 | `SecurityFilterChain` bean'i |
-| S4 | İlk istekte kullanıcı açma: eşzamanlı ilk isteklerde tek kayıt (koşullu ekleme) ve sonucunun yorumlanması (karar 2026-12-03; eski S6 refresh rotation'ın yerine) |
-
-Bu adımlarda Claude geri kalanını yazar; o parça için yön ve tuzakları verir, kod vermez. Onat yazar, Claude review eder.
-İpucu kademelidir: önce yön, sonra API adı, en son küçük bir kod parçası.
+Mülakatta en çok sorulacak dört yer (J4 durum makinesi, W2 `@RestControllerAdvice`, S1 `SecurityFilterChain`, S4 ilk
+istekte kullanıcı açma) o adımların anlatımında ve kontrol sorularında daha derin işlenir: Onat bu parçaları satır satır
+anlatabilmeli ve alternatifine karşı savunabilmeli.
 
 **Frontend (F adımları, karar 2026-11-26):** React kodunu Claude yazar, Onat review **etmez**; öğrenme hedefi değildir.
 Akışı aşağıdaki "F ve deploy adımları"nda.
@@ -51,7 +48,7 @@ Akışı aşağıdaki "F ve deploy adımları"nda.
 ## Çalışma biçimi
 
 ```text
-"sıradaki"   ─▶ Claude: adımın planı (ne yapacağım, hangi dosyalar, kararlar, kabul kriterleri, "önce oku")
+"sıradaki"   ─▶ Claude: adımın planı (ne yapacağım, hangi dosyalar, kararlar, kabul kriterleri, kavramlar)
 Onat         ─▶ "ben olsam nasıl yapardım"ı 3–5 maddeyle yazar (isteğe bağlı ama önerilir), planı onaylar
 "onay"       ─▶ Claude: önceki adım hâlâ commit edilmemişse önce onu commit + push eder;
                 sonra adımı yazar, çalıştırır, commit ETMEDEN bırakır, anlatır, 3 kontrol sorusu sorar
@@ -62,17 +59,17 @@ Onat         ─▶ IntelliJ diff'ten okur, çalıştırır, bir hata modunu bil
 
 ### Plan (her adımdan önce, kod yazılmadan)
 
-1. **Önce oku** — ROADMAP'teki "Kurs eşleştirmesi" tablosundan o adımın tutor başlıkları.
+1. **Kavramlar** — adımın dayandığı Spring / JPA / SQL kavramları: ne oldukları, bu adımda neden gerektikleri, Boot 4'te
+   neyin farklı olduğu. Kısa; derin anlatım kod yazıldıktan sonra, kodun üzerinden.
 2. **Ne yapacağım** — oluşturulacak / değişecek dosyalar ve her birinin görevi.
 3. **Kararlar** — karar noktaları, Claude'un önerisi ve gerekçesi, alternatifi. Onat değiştirebilir.
 4. **Kabul kriterleri** — doğrulanabilir maddeler: hangi istek hangi cevabı verir, DB'de ne olur, hangi hata ne döner.
 5. **Dikkat edilecekler** — Boot 3 alışkanlıklarının Boot 4'te sessizce yanlış olduğu yerler, bu adımın tuzakları.
-6. **Onat'a düşen** — varsa bu adımdaki çekirdek parça; yoksa yalnız review.
+6. **Onat'a düşen** — review, bozma denemesi ve kontrol soruları (kod yazmak yok; karar 2026-12-09).
 
 Plan onaylanmadan kod yazılmaz. Adım ~300 satırı ve tek konuyu aşacaksa Claude adımı böler.
 
-**Her plan mesajı "Önce oku" ile başlar ve şu cümleyle biter:** "Önce bu başlıkları oku, sonra onay ver; onaydan sonra
-implement ederim." Onat okurken Claude bekler; okuma bitmeden onay istenmez, hatırlatma yapılmaz.
+Plan mesajı "Kavramlar" ile başlar ve onay isteyerek biter.
 
 ### Yazdıktan sonra
 
@@ -95,13 +92,9 @@ implement ederim." Onat okurken Claude bekler; okuma bitmeden onay istenmez, hat
 5. **3 kontrol sorusu.** Cevaplanamayan soru varsa adım bitmiş sayılmaz; Claude açıklar, gerekirse kodu sadeleştirir.
 6. Adım bitince `ROADMAP.md` `[x]` ve `STATUS.md` güncellenir (aynı commit'e girer).
 
-Onat'ın yazdığı çekirdek parçanın review'ı: önce çalıştır → bulgular önem sırasıyla (hata → güvenlik → veri bütünlüğü /
-transaction → tasarım → stil; her bulgu `dosya:satır`, ne, neden, runtime'da ne olur, düzeltme yönü) → iyi olan → karar.
-Bulgu yoksa uydurulmaz.
-
 ### F ve deploy adımları
 
-- **F (frontend):** kısa plan (ekranlar, seçilen kütüphaneler, kabul kriterleri; "Önce oku" yok) → Onat'ın onayı → Claude
+- **F (frontend):** kısa plan (ekranlar, seçilen kütüphaneler, kabul kriterleri; kavram anlatımı yok) → Onat'ın onayı → Claude
   yazar, `npm run build` ve tarayıcıda akışı dener, sonra **doğrudan commit + push** eder (diff'te beklemez). Dosya dosya
   anlatım, kod yorumu kuralı ve kontrol soruları yok; yalnız kısa bir özet ve ekran görüntüsü. Kural SPEC §12'de.
 - **Q4–Q6 (CI, sunucu, deploy):** normal akış (plan → onay → yaz → review). Ek olarak:

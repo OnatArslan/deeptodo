@@ -456,7 +456,7 @@ API bu akışın hiçbir adımında yoktur. Register, login, refresh ve logout u
 "Önce bak, yoksa ekle" iki adımdır: aynı kullanıcının iki sekmesi aynı anda ilk isteği atarsa ikisi de "yok" görür.
 Tek ifadelik koşullu ekleme bu yarışı DB'de atomik olarak çözer. Alternatif, tekillik exception'ını yakalayıp kaydı
 yeniden okumaktır. Bu da çalışır, ama exception transaction'ı rollback-only yapar (aynı transaction'da devam edilemez)
-ve niyeti daha az açık anlatır. **Bu parçayı Onat yazar** (`CLAUDE.md` → "Roller").
+ve niyeti daha az açık anlatır.
 
 #### Refresh, reuse ve logout (S5; Keycloak ve arayüz)
 
@@ -1449,7 +1449,7 @@ Hiçbir parola, key ya da token repoya girmez.
   database ve kullanıcı, iki uygulamanın birbirinin tablolarına dokunmamasını sağlar.
 - **Caddy, Nginx değil.** Let's Encrypt sertifikasını kendisi alır ve yeniler, config birkaç satırdır. Nginx + certbot aynı
   işi daha çok parçayla yapar.
-- **Kubernetes yok.** Tek makine, tek instance; compose yeterli. devops-tutor'daki Kubernetes kursu bu projede uygulanmaz.
+- **Kubernetes yok.** Tek makine, tek instance; compose yeterli.
 - **SSH ile push deploy.** Actions sunucuya SSH ile bağlanır, SHA'yı yazar, `docker compose pull && docker compose up -d`
   çalıştırır. Basit ve görünür. Otomatik image çeken araçlar (Watchtower gibi) neyin ne zaman deploy edildiğini gizler.
 - **Image GHCR'da.** GitHub hesabıyla gelir, Actions'tan `GITHUB_TOKEN` ile push edilir; ayrı bir registry hesabı gerekmez.

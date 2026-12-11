@@ -19,20 +19,23 @@ limit, R2 üyelik cache'i, K1 transactional outbox, K2 consumer + aktivite akı�
 **Kimlik baştan Keycloak'ta (2026-12-03, Onat; spec v11):** API yalnız resource server; register, login, refresh ve logout
 Keycloak'ın işi. S bölümü yeniden yazıldı (S1–S6), Onat'ın çekirdek parçası S6 refresh rotation yerine S4 "ilk istekte
 kullanıcı açma" oldu. R1 login rate limit yerine kullanıcı başına API rate limit (login'i Keycloak sınırlar). Opsiyonel
-O1 kalktı. Spring Security kursu Keycloak'a göre baştan yazıldı (12 başlık, spring-tutor'da; ROADMAP'teki S, M1 ve Q1
-satırları yeni numaralarla).
+O1 kalktı.
 
 **Sıra güncellemesi (2026-12-09, Onat):** bellekte ya da sahte implementasyon yok; Data JPA Web'in önüne alındı
 (spec v12). C2 (bellekte `Todo`) kaldırıldı: `Clock` bean'i J1'e, `Todo` ve durum makinesi J4'e geçti. J1 ikiye
 bölündü: J1 persistence altyapısı, J2 Workspace; sonraki J adımları birer kaydı. W adımları hazır service'lerin önüne
 REST getirir (W1–W4).
 
-**Çalışma biçimi (karar 2026-11-23, kilitli): kodu Claude yazar, Onat aktif review ile öğrenir;** dört çekirdek parçayı
-(J4, W2, S1, S4) Onat yazar. Ayrıntı `CLAUDE.md` → "Roller".
+**Çalışma biçimi (karar 2026-11-23, kilitli): kodu Claude yazar, Onat aktif review ile öğrenir.** Onat'ın yazacağı
+dört çekirdek parça (J4, W2, S1, S4) 2026-12-09'da kaldırıldı; backend'in bütün kodunu Claude yazar. Ayrıntı
+`CLAUDE.md` → "Roller".
+
+**Tutor'lardan bağımsız (2026-12-09, Onat):** adımlar kursa bağlı değil; plan "Önce oku" yerine adımın kavramlarını
+kendisi anlatır.
 
 ## Active task
 
-**Bekleniyor:** Onat Data JPA kursunu bitirip "başla" deyince **J1**'in planı verilir (2026-12-09). **C1**
+**Bekleniyor:** Onat "başla" deyince **J1**'in planı verilir (2026-12-09). **C1**
 `fa95b82`'de commit edildi; kontrol soruları cevaplanınca ROADMAP'te `[x]` olur.
 
 C2'nin commit edilmemiş kodu 2026-12-09'da silindi; `Clock` bean'i J1'de, liste sınırları
