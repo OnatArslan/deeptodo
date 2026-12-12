@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.util.UUID;
 
+import com.onatarslan.deeptodo.DatabaseCleaner;
 import com.onatarslan.deeptodo.IntegrationTest;
 import com.onatarslan.deeptodo.MutableClock;
 import com.onatarslan.deeptodo.common.ResourceNotFoundException;
@@ -33,9 +34,12 @@ class WorkspaceServiceTests {
 	@Autowired
 	MutableClock clock;
 
+	@Autowired
+	DatabaseCleaner databaseCleaner;
+
 	@BeforeEach
 	void resetState() {
-		jdbc.execute("TRUNCATE workspaces");
+		databaseCleaner.clean();
 		clock.setInstant(T0);
 	}
 
@@ -115,6 +119,14 @@ class WorkspaceServiceTests {
 	@Test
 	void getOfUnknownIdFails() {
 		assertThatThrownBy(() -> service.get(UUID.randomUUID())).isInstanceOf(ResourceNotFoundException.class);
+	}
+
+	@Test
+	void requireExistsFailsOnlyForUnknownId() {
+		UUID id = service.create("Home").getId();
+
+		service.requireExists(id);
+		assertThatThrownBy(() -> service.requireExists(UUID.randomUUID())).isInstanceOf(ResourceNotFoundException.class);
 	}
 
 	@Test

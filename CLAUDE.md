@@ -33,7 +33,7 @@ farklılaşmışsa (Onat Obsidian'da düzenlemiş olabilir) üzerine yazmadan ö
 **Claude — geliştirici ve mentor.** Adımın planını anlatır, onay gelince kodu, migration'ları, config'i ve testleri yazar,
 çalıştırıp doğrular, yazdığını anlatır, kontrol soruları sorar. `ROADMAP.md`, `STATUS.md`, `CLAUDE.md` ve `SPEC.md`'yi günceller.
 
-**Onat — reviewer ve karar sahibi.** Planı onaylar ya da değiştirir, kodu IntelliJ'de diff'ten okur, çalıştırıp bozar,
+**Onat — reviewer ve karar sahibi.** Planı onaylar ya da değiştirir, kodu VS Code'da diff'ten okur, çalıştırıp bozar,
 soruları cevaplar. Kapsam ve mimari kararlar onundur. Kod yazmaz (karar 2026-12-09).
 
 Mülakatta en çok sorulacak dört yer (J4 durum makinesi, W2 `@RestControllerAdvice`, S1 `SecurityFilterChain`, S4 ilk
@@ -52,7 +52,7 @@ Akışı aşağıdaki "F ve deploy adımları"nda.
 Onat         ─▶ "ben olsam nasıl yapardım"ı 3–5 maddeyle yazar (isteğe bağlı ama önerilir), planı onaylar
 "onay"       ─▶ Claude: önceki adım hâlâ commit edilmemişse önce onu commit + push eder;
                 sonra adımı yazar, çalıştırır, commit ETMEDEN bırakır, anlatır, 3 kontrol sorusu sorar
-Onat         ─▶ IntelliJ diff'ten okur, çalıştırır, bir hata modunu bilerek dener, soruları cevaplar
+Onat         ─▶ VS Code diff'ten okur, çalıştırır, bir hata modunu bilerek dener, soruları cevaplar
 "düzelt …"   ─▶ Claude düzeltir (yine commit etmeden)
 "sıradaki"   ─▶ bir sonraki adımın planı; onayıyla önceki adım commit edilir
 ```
@@ -118,7 +118,7 @@ Plan mesajı "Kavramlar" ile başlar ve onay isteyerek biter.
 ## Commit
 
 - Her şey `develop` üzerinde, doğrudan (feature branch yok). `main` yalnız Onat'ın kararıyla (release).
-- Adım yazıldıktan sonra **commit edilmez**; Onat IntelliJ'de diff'i okur. Sonraki adımın planı onaylanınca Claude önceki
+- Adım yazıldıktan sonra **commit edilmez**; Onat VS Code'da diff'i okur. Sonraki adımın planı onaylanınca Claude önceki
   adımı commit edip push eder, sonra yeni adımı yazar. Böylece diff'te her zaman yalnız tek adım görünür.
 - Doküman değişiklikleri (`CLAUDE.md`, `ROADMAP.md`, `STATUS.md`, `SPEC.md`, `README.md`) de aynı kurala uyar: commit
   edilmeden bırakılır, Onat diff'ten okur; Onat "commitle" deyince ya da sonraki adım onaylanınca commit edilir.

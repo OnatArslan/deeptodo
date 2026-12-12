@@ -27,6 +27,12 @@ public class WorkspaceService {
 			.orElseThrow(() -> new ResourceNotFoundException("Workspace", id));
 	}
 
+	public void requireExists(UUID id) {
+		if (!workspaces.existsById(id)) {
+			throw new ResourceNotFoundException("Workspace", id);
+		}
+	}
+
 	public List<Workspace> list(WorkspaceStatus status) {
 		return workspaces.findAllByStatusOrderByNameAscIdAsc(status);
 	}
