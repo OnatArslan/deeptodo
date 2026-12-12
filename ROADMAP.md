@@ -42,7 +42,7 @@ C → W → J planı git geçmişinde.
   `@SpringBootApplication`, auto-configuration ve condition raporu, `application.yaml`, `local` profili, `/actuator/health` UP
 
 Eski C2 (bellekte `Todo`, 2026-12-09'da kaldırıldı): `Clock` bean'i J1'e; `Todo`, durum makinesi ve
-`@ConfigurationProperties` (liste sınırları) J4'e geçti.
+`@ConfigurationProperties` (liste sınırları) J4'e, oradan da onları ilk kullanan J6'ya geçti (karar 2026-12-12).
 
 ## J — Spring Data JPA (karar 2026-12-09: Web'den önce, bellekte ara aşama yok)
 
@@ -55,10 +55,10 @@ Eski C2 (bellekte `Todo`, 2026-12-09'da kaldırıldı): `Clock` bean'i J1'e; `To
   `(id, workspace)` tekilliği
 - [ ] **J4** Todo: `todos` migration'ı (zorunlu project, `(project, workspace)` composite FK'si, CHECK'ler, `version`
   kolonu), entity (`@Version`), repository, service (oluştur / getir / sil / durum değiştir; kayıt `id + workspaceId` ile
-  aranır), aktif project kontrolü (404 / 409), `@ConfigurationProperties` (liste sınırları); durum makinesi
+  aranır), aktif project kontrolü (404 / 409), istemcinin gönderdiği version'la karşılaştırma (409); durum makinesi
   (`changeStatus`; geçiş tablosu ve `completedAt` kuralı) unit testiyle
 - [ ] **J5** Tags + `TodoTag` join entity: tag service'i, todo'ya ekle / çıkar (idempotent), iki composite FK, silmede temizlik
-- [ ] **J6** Liste: sayfalama + sıralama, filtreleme (`Specification`), N+1 ölçümü ve çözümü (fetch join /
+- [ ] **J6** Liste: sayfalama + sıralama (liste sınırları `@ConfigurationProperties` ile), filtreleme (`Specification`), N+1 ölçümü ve çözümü (fetch join /
   `@EntityGraph`), index (`EXPLAIN ANALYZE`); büyürse ikiye bölünür
 
 ## W — Spring Web

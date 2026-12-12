@@ -1,0 +1,21 @@
+CREATE TABLE todos (
+    id           uuid          NOT NULL,
+    workspace_id uuid          NOT NULL,
+    project_id   uuid          NOT NULL,
+    title        varchar(200)  NOT NULL,
+    description  varchar(2000),
+    status       varchar(20)   NOT NULL,
+    priority     varchar(20)   NOT NULL,
+    due_at       timestamptz,
+    completed_at timestamptz,
+    version      bigint        NOT NULL,
+    created_at   timestamptz   NOT NULL,
+    updated_at   timestamptz   NOT NULL,
+    CONSTRAINT pk_todos PRIMARY KEY (id),
+    CONSTRAINT fk_todos_project_workspace FOREIGN KEY (project_id, workspace_id) REFERENCES projects (id, workspace_id),
+    CONSTRAINT ck_todos_title_not_blank CHECK (title ~ '\S'),
+    CONSTRAINT ck_todos_description_not_blank CHECK (description IS NULL OR description ~ '\S'),
+    CONSTRAINT ck_todos_status CHECK (status IN ('TODO', 'IN_PROGRESS', 'DONE', 'CANCELLED')),
+    CONSTRAINT ck_todos_priority CHECK (priority IN ('LOW', 'MEDIUM', 'HIGH', 'URGENT')),
+    CONSTRAINT ck_todos_completed_at_matches_status CHECK ((status = 'DONE') = (completed_at IS NOT NULL))
+);
