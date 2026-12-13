@@ -35,9 +35,9 @@ kendisi anlatır.
 
 ## Active task
 
-**J4 yazıldı, review'da (2026-12-12):** commit edilmedi; Onat diff'i okuyor, kontrol soruları bekleniyor. Sonraki
-adımın (J5) planı onaylanınca commit edilir. **J3** `4be03b8`'de, **J2** `0ab7655`'te, **J1** `403bc00`'da, **C1**
-`fa95b82`'de commit edildi; kontrol soruları cevaplanınca ROADMAP'te `[x]` olurlar.
+**J5 yazıldı, review'da (2026-12-12):** commit edilmedi; Onat diff'i okuyor, kontrol soruları bekleniyor. Sonraki
+adımın (J6) planı onaylanınca commit edilir. **J4** `03415ef`'de, **J3** `4be03b8`'de, **J2** `0ab7655`'te, **J1**
+`403bc00`'da, **C1** `fa95b82`'de commit edildi; kontrol soruları cevaplanınca ROADMAP'te `[x]` olurlar.
 
 C2'nin commit edilmemiş kodu 2026-12-09'da silindi; `Clock` bean'i J1'de, liste sınırları
 (`@ConfigurationProperties`) J6'da, onları ilk kullanan sayfalamayla yazılır (karar 2026-12-12; önce J4'teydi).
@@ -52,7 +52,7 @@ _Yok._
 ## Local environment
 
 - PostgreSQL (`compose.yaml`) host'ta `127.0.0.1:5433` → container 5432. Host 5432 bu makinede başka bir projede (`library-postgres`).
-- Local DB volume'ü 2026-12-11'de sıfırlandı (J1); J4'ten sonra içinde `workspaces`, `projects`, `todos` ve `flyway_schema_history` var.
+- Local DB volume'ü 2026-12-11'de sıfırlandı (J1); J5'ten sonra içinde `workspaces`, `projects`, `todos`, `tags`, `todo_tags` ve `flyway_schema_history` var.
 - Local DB parolası compose'daki atılabilir `deeptodo` (SPEC §10); production'da `SPRING_DATASOURCE_*` env.
 - `./mvnw verify` Docker ister (Testcontainers, `postgres:17.6`); bu makinede Docker OrbStack'le açılır.
 - `secrets/` (gitignore) içinde önceki sürümden 2048-bit JWT key çifti var. Keycloak kararıyla (2026-12-03) gereksiz
@@ -63,7 +63,9 @@ _Yok._
 
 - `V1__create_workspaces` (J2, `0ab7655`)
 - `V2__create_projects` (J3, `4be03b8`)
-- `V3__create_todos` (J4, local DB'ye 2026-12-12'de uygulandı; henüz commit edilmedi)
+- `V3__create_todos` (J4, `03415ef`)
+- `V4__create_tags` (J5, local DB'ye 2026-12-12'de uygulandı; henüz commit edilmedi)
+- `V5__create_todo_tags` (J5, local DB'ye 2026-12-12'de uygulandı; henüz commit edilmedi)
 
 ## Known technical debt
 

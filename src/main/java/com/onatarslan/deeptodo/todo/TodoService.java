@@ -17,15 +17,18 @@ public class TodoService {
 
 	private final TodoRepository todos;
 
+	private final TodoTagRepository todoTags;
+
 	private final ProjectService projectService;
 
 	private final WorkspaceService workspaceService;
 
 	private final Clock clock;
 
-	public TodoService(TodoRepository todos, ProjectService projectService, WorkspaceService workspaceService,
-			Clock clock) {
+	public TodoService(TodoRepository todos, TodoTagRepository todoTags, ProjectService projectService,
+			WorkspaceService workspaceService, Clock clock) {
 		this.todos = todos;
+		this.todoTags = todoTags;
 		this.projectService = projectService;
 		this.workspaceService = workspaceService;
 		this.clock = clock;
@@ -58,7 +61,9 @@ public class TodoService {
 	@Transactional
 	public void delete(UUID workspaceId, UUID id) {
 		requireActiveWorkspace(workspaceId);
-		todos.delete(get(workspaceId, id));
+		Todo todo = get(workspaceId, id);
+		todoTags.deleteLinksOfTodo(todo.getId());
+		todos.delete(todo);
 	}
 
 	private void requireActiveWorkspace(UUID workspaceId) {
