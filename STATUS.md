@@ -35,10 +35,10 @@ kendisi anlatır.
 
 ## Active task
 
-**J2 yazıldı, review'da (2026-12-14):** commit edilmedi; Onat diff'i okuyor, kontrol soruları bekleniyor. Sonraki
-adımın (J3) planı onaylanınca commit edilir. J2–J4'ün ilk denemesi 2026-12-13'te revert edildi (karar Onat); J2–J5'in
-ilk hali `archive/j2-j5-first-pass` dalında yalnız referans. **J1** `403bc00`'da, **C1** `fa95b82`'de commit edildi;
-kontrol soruları cevaplanınca ROADMAP'te `[x]` olurlar.
+**J3 yazıldı, review'da (2026-12-14):** commit edilmedi; Onat diff'i okuyor, kontrol soruları bekleniyor. Sonraki
+adımın (J4) planı onaylanınca commit edilir. **J2** `c5d8fc5`'te, **J1** `403bc00`'da, **C1** `fa95b82`'de commit
+edildi; kontrol soruları (C1, J1, J2, J3) cevaplanınca ROADMAP'te `[x]` olurlar. J2–J5'in ilk denemesi
+`archive/j2-j5-first-pass` dalında yalnız referans.
 
 C2'nin commit edilmemiş kodu 2026-12-09'da silindi; `Clock` bean'i J1'de, liste sınırları
 (`@ConfigurationProperties`) J6'da, onları ilk kullanan sayfalamayla yazılır (karar 2026-12-12; önce J4'teydi).
@@ -53,8 +53,8 @@ _Yok._
 ## Local environment
 
 - PostgreSQL (`compose.yaml`) host'ta `127.0.0.1:5433` → container 5432. Host 5432 bu makinede başka bir projede (`library-postgres`).
-- Local DB volume'ü 2026-12-14'te yeniden sıfırlandı (J2, ilk denemenin V1–V5 tabloları gitti); içinde yalnız
-  `workspaces` ve `flyway_schema_history` var.
+- Local DB volume'ü 2026-12-14'te yeniden sıfırlandı (J2, ilk denemenin V1–V5 tabloları gitti); içinde `workspaces`,
+  `projects` ve `flyway_schema_history` var.
 - Local DB parolası compose'daki atılabilir `deeptodo` (SPEC §10); production'da `SPRING_DATASOURCE_*` env.
 - `./mvnw verify` Docker ister (Testcontainers, `postgres:17.6`); bu makinede Docker OrbStack'le açılır.
 - `secrets/` (gitignore) içinde önceki sürümden 2048-bit JWT key çifti var. Keycloak kararıyla (2026-12-03) gereksiz
@@ -63,7 +63,8 @@ _Yok._
 
 ## Applied migrations
 
-- `V1__create_workspaces` (J2, local DB'ye 2026-12-14'te uygulandı; henüz commit edilmedi)
+- `V1__create_workspaces` (J2, `c5d8fc5`)
+- `V2__create_projects` (J3, local DB'ye 2026-12-14'te uygulandı; henüz commit edilmedi)
 
 ## Known technical debt
 

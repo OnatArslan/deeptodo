@@ -36,7 +36,7 @@ class WorkspaceServiceTests {
 
 	@BeforeEach
 	void resetState() {
-		jdbc.execute("TRUNCATE workspaces");
+		jdbc.execute("TRUNCATE workspaces CASCADE");
 		clock.setInstant(T0);
 	}
 

@@ -27,6 +27,12 @@ public class WorkspaceService {
 			.orElseThrow(() -> new NotFoundException("Workspace", id));
 	}
 
+	public Workspace getActive(UUID id) {
+		Workspace workspace = get(id);
+		workspace.ensureActive();
+		return workspace;
+	}
+
 	public List<Workspace> list(WorkspaceStatus status) {
 		return workspaces.findAllByStatusOrderByNameAscIdAsc(status);
 	}

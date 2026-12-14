@@ -1,6 +1,7 @@
 package com.onatarslan.deeptodo.workspace;
 
 import com.onatarslan.deeptodo.common.AuditedEntity;
+import com.onatarslan.deeptodo.common.Text;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -51,16 +52,7 @@ public class Workspace extends AuditedEntity {
 	}
 
 	private static String normalizeName(String name) {
-		if (name == null) {
-			throw new IllegalArgumentException("Workspace name must not be null");
-		}
-		String stripped = name.strip();
-		int length = stripped.codePointCount(0, stripped.length());
-		if (length == 0 || length > NAME_MAX_LENGTH) {
-			throw new IllegalArgumentException(
-					"Workspace name must be 1-" + NAME_MAX_LENGTH + " characters after trimming");
-		}
-		return stripped;
+		return Text.required(name, NAME_MAX_LENGTH, "Workspace name");
 	}
 
 	public String getName() {
