@@ -4,7 +4,7 @@
 
 ## Last updated
 
-2026-12-12
+2026-12-13
 
 ## Current phase
 
@@ -35,9 +35,10 @@ kendisi anlatır.
 
 ## Active task
 
-**J4 yazıldı, review'da (2026-12-12):** commit edilmedi; Onat diff'i okuyor, kontrol soruları bekleniyor. Sonraki
-adımın (J5) planı onaylanınca commit edilir. **J3** `4be03b8`'de, **J2** `0ab7655`'te, **J1** `403bc00`'da, **C1**
-`fa95b82`'de commit edildi; kontrol soruları cevaplanınca ROADMAP'te `[x]` olurlar.
+**J1'e geri dönüldü, J2'den yeniden başlanıyor (karar 2026-12-13, Onat).** J2–J4'ün kodu `develop`'ta revert
+commit'iyle geri alındı (geçmiş yeniden yazılmadı); J2–J5'in ilk denemesi `archive/j2-j5-first-pass` dalında yalnız
+referans. Sıradaki adım **J2**: plan → onay → yaz. **J1** `403bc00`'da, **C1** `fa95b82`'de commit edildi; kontrol
+soruları cevaplanınca ROADMAP'te `[x]` olurlar.
 
 C2'nin commit edilmemiş kodu 2026-12-09'da silindi; `Clock` bean'i J1'de, liste sınırları
 (`@ConfigurationProperties`) J6'da, onları ilk kullanan sayfalamayla yazılır (karar 2026-12-12; önce J4'teydi).
@@ -52,7 +53,8 @@ _Yok._
 ## Local environment
 
 - PostgreSQL (`compose.yaml`) host'ta `127.0.0.1:5433` → container 5432. Host 5432 bu makinede başka bir projede (`library-postgres`).
-- Local DB volume'ü 2026-12-11'de sıfırlandı (J1); J4'ten sonra içinde `workspaces`, `projects`, `todos` ve `flyway_schema_history` var.
+- Local DB volume'ü 2026-12-11'de sıfırlandı (J1). İçinde ilk denemenin V1–V5 tabloları duruyor; J2 yeniden
+  yazılmadan önce volume yeniden sıfırlanmalı (Onat'ın onayıyla), yoksa Flyway validate açılışta hata verir.
 - Local DB parolası compose'daki atılabilir `deeptodo` (SPEC §10); production'da `SPRING_DATASOURCE_*` env.
 - `./mvnw verify` Docker ister (Testcontainers, `postgres:17.6`); bu makinede Docker OrbStack'le açılır.
 - `secrets/` (gitignore) içinde önceki sürümden 2048-bit JWT key çifti var. Keycloak kararıyla (2026-12-03) gereksiz
@@ -61,9 +63,7 @@ _Yok._
 
 ## Applied migrations
 
-- `V1__create_workspaces` (J2, `0ab7655`)
-- `V2__create_projects` (J3, `4be03b8`)
-- `V3__create_todos` (J4, local DB'ye 2026-12-12'de uygulandı; henüz commit edilmedi)
+_Yok._ İlk denemenin V1–V3'ü (J2–J4) 2026-12-13'te revert edildi; V4–V5 (J5) yalnız arşiv dalında.
 
 ## Known technical debt
 
