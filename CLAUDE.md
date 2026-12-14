@@ -148,6 +148,9 @@ Review'da bu kurallara göre bakılır; gerekçeleri spec'te.
 - `CascadeType.ALL` varsayılan değil; `EAGER` N+1'in çözümü değil.
 - Managed entity güncellemesinde mekanik `save()` yok; dirty checking yeter.
 - `@Version` yalnız gerçekten eşzamanlı güncellenen entity'de (Todo).
+- Ortak alanlar `@MappedSuperclass`'ta (karar 2026-12-14, Onat): her entity `BaseEntity`'den (UUID v7 `id`) türer;
+  `createdAt` / `updatedAt` taşıyanlar `AuditedEntity`'den. Bağlantı entity'leri (TodoTag, TodoAssignee) yalnız
+  `BaseEntity`'den türer, kendi zaman alanını (`addedAt`, `assignedAt`) kendisi tutar.
 
 **Transaction**
 - Sınır service katmanında; controller transaction yönetmez.
